@@ -1,0 +1,1295 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Формула</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6fa;color:#20304b;font:14px "Segoe UI",sans-serif;margin:0}main{max-width:910px;margin:auto;padding:14px}
+header,footer,section,.line{display:flex;gap:4px;align-items:center;flex-wrap:wrap}header{margin-bottom:10px}strong{font-size:18px}i{flex:1}
+button,select{color:inherit;background:white;border:1px solid #d8e1ed;border-radius:6px;padding:5px 9px;font:13px "Segoe UI";cursor:pointer}
+button:hover{color:#2147b4;background:#e4ecff;border-color:#adc4fe}button:disabled{opacity:.45}header button{border-color:transparent;background:transparent}
+#forms{display:flex;align-items:center;gap:4px}
+#mode{color:#2250bc;background:#e5edff;border:1px solid #d0defb;font:600 12px "Segoe UI";min-width:92px;margin-left:0}
+#foldAll{font-size:12px;color:#475e81;padding:5px 6px}
+#keys{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.toolgroup{display:grid;grid-template-columns:102px minmax(0,1fr);width:100%;align-items:start}
+.fold{background:transparent;text-align:left;display:flex;align-items:center;gap:6px;padding:0 4px;height:26px;border:1px solid transparent;color:#465e7d;font:12px "Segoe UI";white-space:nowrap}
+.fold:before{content:"";width:5px;height:5px;border:solid #7086a4;border-width:0 1.5px 1.5px 0;transform:translateY(-1px) rotate(45deg);margin:0 3px 0 1px}
+.folded{display:block;width:auto}.folded .fold{background:#eaf0f9;border-color:#d9e4f3;padding-right:9px}.folded .fold:before{transform:rotate(-45deg)}
+.fold:hover{background:#dee9ff;color:#224daa}
+.strip:not([hidden]){display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.strip button{font:16px "Cambria Math",serif;padding:0 3px;height:26px;min-width:24px}
+.tools button{flex:1 0 32px;max-width:65px;height:28px}
+#functions{gap:2px}#functions button{font-size:14px;flex:1 0 auto;padding-inline:2px}
+#bounds button{max-width:80px}
+.tools button:is([data-tool=system],[data-tool=cases],#mat){font:12px "Segoe UI";flex:1.4 0 72px;max-width:100px}
+#basic button[data-tool=frac]{font-style:italic}
+.symbols:not([hidden]){gap:2px}.symbols button{width:clamp(21px,calc((100% - 40px)/21),30px);min-width:21px}
+@media(max-width:639px){header{gap:1px}header button{padding:5px}#mode{margin-left:0}}
+@media(min-width:590px) and (max-width:610px){.symbols button{min-width:20px;width:calc((100% - 40px)/21)}}
+@media(max-width:540px){main{padding:8px}.toolgroup:not(.folded){display:block}.fold{height:24px}.tools button{flex-basis:29px}#forms{order:0}#mode{margin:0}kbd{display:none}}
+article{margin:13px 0 10px;background:white;border:1px solid #cbd7e7;border-radius:11px;overflow:hidden;box-shadow:0 3px 12px #2d4a7709}article:focus-within{border-color:#819ef4}
+#field{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.75 "Segoe UI";padding:13px 15px;min-height:96px;height:190px;overflow:auto;outline:none;cursor:text;caret-color:#2350cd}
+#field.empty:before{content:"Введи текст или вставь формулу…";color:#8091ab;pointer-events:none;position:absolute}
+#field.math{caret-color:transparent}.eq{display:inline-block;vertical-align:middle;font:20px "Cambria Math";padding:3px 4px;max-width:100%;overflow-x:auto;overflow-y:hidden;border-radius:5px;cursor:text}.eq:hover,.active{background:#eff4ff}.ph{color:#7392c1}.caret{background:#315adc}
+aside{padding:7px 14px;border-top:1px solid #e3e9f2;background:#fafbfe}summary{font-size:12px;color:#516984;cursor:pointer}textarea{width:100%;height:90px;resize:none;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font:14px/1.5 Consolas;color:#314566;border:0;background:transparent}
+#copy{background:#3058d5;color:white;padding:9px 13px;border:0;font-weight:600}kbd{font:12px "Segoe UI";opacity:.86;margin-left:6px}#status{font-size:12px;color:#506787}#status{color:#16765a}dialog{border:1px solid #ccd6e9;border-radius:14px;color:inherit;padding:20px}dialog::backdrop{background:#16284738}select{margin:5px}
+article{max-width:100%;min-width:min(300px,100%)}.eq math{display:block;width:max-content;margin:2px auto}.eq{line-height:normal;padding:5px 4px}.chosen{background:#aac9ff;color:#142d65}
+#size{height:14px;touch-action:none;cursor:ns-resize;display:flex;align-items:center;justify-content:center;position:relative;background:#fff}#size:before{content:'';width:54px;border-radius:3px;height:4px;background:#b4c4db}#size:hover:before{background:#315adc}
+aside textarea{margin:8px 0;padding:8px;border:1px solid #cbd7e7;border-radius:6px;background:white}#error{color:#a23514;overflow-wrap:anywhere;font-size:13px}#apply{background:#315adc;color:white}#source footer{margin:0 0 5px}#source summary{font-size:13px}body.dirty #field{background:#fafbfe}body.dirty #forms,body.dirty #keys{opacity:.55}
+#guide{padding:0;width:min(640px,94vw);height:min(630px,91vh);overflow:hidden;box-shadow:0 12px 48px #16284733}
+#guide[open]{display:flex;flex-direction:column}
+#guide .bar,#guide nav{display:flex;align-items:center;gap:4px;padding:12px 16px 6px}#guide nav{padding:4px 14px 12px;border-bottom:1px solid #e2e9f5;flex-wrap:wrap}
+#guide nav button,#closeGuide{border-color:transparent;padding:5px 8px}#guide nav button[aria-pressed=true],#showGuide{background:#e7eeff;color:#2148aa}
+#pages{min-height:0;overflow:auto;padding:14px 20px 24px;line-height:1.55;outline-offset:-3px}
+#pages h2{margin:0 0 10px;font-size:18px}#pages h3{color:#264ba6;font-size:14px;margin:16px 0 4px}#pages p{margin:5px 0 10px}#pages li{margin:7px 0}#pages ol{padding-left:22px}
+#pages kbd,#pages code,#pages pre{background:#eef3fb;border-radius:4px;padding:1px 4px;margin:0;opacity:1;font-size:13px;overflow-wrap:anywhere}#pages pre{padding:10px;white-space:pre-wrap}#pages bdi{font-weight:600}
+#pages table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}#pages th,#pages td{border-bottom:1px solid #e2e9f5;padding:6px;vertical-align:top}#pages th{width:39%;font-weight:600}
+@media(max-width:510px){header{gap:2px}header button{padding:5px;font-size:12px}#pages{padding:12px}#guide nav{padding:5px}}
+.eq{position:relative}.radical{color:transparent}.radical>mrow{color:#20304b}.radical>.degree:empty{display:none}.radical.chosen{color:transparent}.eq>svg{position:absolute;top:0;left:0;pointer-events:none;overflow:visible}
+@media(forced-colors:active){.eq>svg{display:none}.radical{color:CanvasText}}
+.match>mo{color:#154cd3;background:#d5e5ff}
+::highlight(brackets){color:#1749c0;background:#d5e5ff}
+#suggest{position:fixed;z-index:5;width:214px;max-height:70vh;overflow:auto;background:white;border:1px solid #b8cbea;border-radius:10px;padding:5px;box-shadow:0 7px 22px #213b6f24}
+#suggest div{padding:4px 8px;color:#34589a;font:14px Consolas;overflow-wrap:anywhere}
+#suggest button{display:flex;justify-content:space-between;align-items:center;width:100%;height:29px;border:0;font:14px Consolas}
+#suggest button.on{background:#e5edff;color:#2045b9}#suggest span{font:16px "Cambria Math"}#pages kbd{display:inline}#guide nav{gap:1px}#guide nav button{padding:5px 6px}
+html{--paper:white;--ink:#20304b;--muted:#536784;--line:#dae3ef;--blue:#2751bf;--soft:#f4f7fd;--text:16px;--math:20px;--leading:1.75}
+#field,#sample{font-size:var(--text);line-height:var(--leading)}#field .eq,#sample math{font-size:var(--math)}#sample math{vertical-align:middle}
+#field .eq{padding-block:max(1px,calc((var(--leading) - 1.25)*0.5em))}
+#field .eq math{margin-block:0.1em}
+.dark :focus-visible{outline:2px solid #90b1ff;outline-offset:1px}.dark #field:focus-visible{outline:none}
+#guide #pages kbd{display:inline}
+#actions button:not(#copy){display:inline-flex;align-items:center;gap:5px;padding:7px 8px;font-size:13px;height:35px}
+#actions svg{height:16px;width:16px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;color:var(--blue)}
+#actions .knob{fill:var(--paper)}#actions .sun,.dark #actions .moon{display:none}.dark #actions .sun{display:block}
+#status{overflow-wrap:anywhere}#status:empty{display:none}
+#store,#appearance{padding:0;color:var(--ink);background:var(--paper);max-height:90vh;width:min(600px,95vw)}
+#appearance{width:min(420px,94vw)}
+#store[open]{display:flex;flex-direction:column;height:min(590px,90vh)}
+.dialogTop,.themeRow,#histArea,#saveForm,.entryTop,.entryActions{display:flex;align-items:center;gap:6px}
+.dialogTop{padding:13px 16px;border-bottom:1px solid var(--line)}.dialogTop .close{border:0;background:transparent}
+.settingBody{padding:15px 18px}.themeRow span{flex:1}
+.settingBody label{display:flex;justify-content:space-between;margin:14px 0 4px}
+.settingBody output{color:var(--blue);font-variant-numeric:tabular-nums}
+.settingBody input{width:100%;accent-color:#426ae3;margin:4px 0}
+#sample{margin:14px 0 16px;padding:10px 16px;border-radius:9px;background:var(--soft);overflow:auto}
+button.primary{background:#3058d5;color:white;border-color:#3058d5}button.primary:hover{background:#2448b5}
+#saveArea,#histArea{padding:12px 15px;background:var(--soft);border-bottom:1px solid var(--line)}
+#histArea{font-size:13px;color:var(--muted)}#saveForm{flex-wrap:wrap}
+#saveForm input,#saveForm select{margin:0;padding:7px 8px;height:34px;min-width:0;font:13px "Segoe UI";background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+#saveForm input{flex:1 1 120px}
+#notice:not(:empty){padding:7px 16px;color:var(--blue);font-size:13px}
+#entries{overflow:auto;padding:0 16px 10px}#entries .item{padding:14px 0;border-bottom:1px solid var(--line)}
+.entryTop{font-weight:600;overflow-wrap:anywhere}.stamp{color:var(--muted);font-size:12px;font-weight:400}
+.preview{font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:145px;margin:8px 0 12px;padding:8px 10px;border-radius:8px;background:var(--soft)}
+.preview .eq{font-size:18px;cursor:auto;vertical-align:middle}
+.entryActions{flex-wrap:wrap}.entryActions button{font-size:12px}.entryActions .danger,#clearHistory{color:#b44839}
+#entries .emptyList{color:var(--muted);text-align:center;max-width:370px;margin:48px auto;line-height:1.65}
+#store [hidden]{display:none}
+@media(max-width:610px){#actions #status:not(:empty){order:3;width:100%}#actions button:not(#copy){padding:6px}#actions button:not(#theme) svg{display:none}}
+html.dark{color-scheme:dark;--paper:#1b2433;--ink:#e1e9f7;--muted:#adbed7;--line:#34445d;--blue:#a1bdff;--soft:#222f44;background:#121a26}
+.dark body{background:#121a26;color:var(--ink)}
+.dark :is(button,select,dialog,article,#size,#suggest,aside textarea){background:var(--paper);color:var(--ink);border-color:var(--line)}
+.dark :is(header button,.fold,#closeGuide,#guide nav button){background:transparent;border-color:transparent}
+.dark :is(.fold,#foldAll,summary,#suggest div,#field.empty:before){color:var(--muted)}
+.dark :is(aside,.folded .fold,#pages pre,#pages kbd,#pages code),.dark body.dirty #field{background:var(--soft);border-color:var(--line);color:var(--ink)}
+.dark :is(button:hover,#mode,#guide nav button[aria-pressed=true],#suggest button.on,#showGuide){color:#c6d8ff;background:#293f64;border-color:#4569a5}
+.dark :is(#pages h3,#suggest button span){color:var(--blue)}
+.dark :is(#pages td,#pages th,#guide nav,#source textarea,article,#appearance,#store){border-color:var(--line)}
+.dark #field{caret-color:var(--blue)}.dark #field.math{caret-color:transparent}.dark #field .caret{background:var(--blue)}
+.dark .radical>mrow{color:var(--ink)}.eq>svg path{stroke:var(--ink)}
+.dark .eq:hover,.dark .active{background:#273b59}.dark .ph{background:#314665;color:#bdcff5}
+.dark #size:before{background:#526783}.dark #size:hover:before{background:var(--blue)}
+.dark .chosen,.dark .match>mo{background:#435f99;color:#fff}.dark .radical.chosen{color:transparent}
+.dark ::highlight(brackets){color:#fff;background:#435f99}
+.dark :is(#copy,button.primary,#apply){background:#385ecf;border-color:#385ecf;color:white}
+.dark #status{color:#85dfbf}.dark :is(#error,.entryActions .danger,#clearHistory){color:#ffad9e}
+.dark dialog::backdrop{background:#03081299}.dark article:focus-within{border-color:#6286ea}
+.fold{cursor:grab;touch-action:none;user-select:none}
+.toolgroup.moving{opacity:.35}
+body.reordering,body.reordering *{cursor:grabbing!important;user-select:none}
+.dragBadge,.dragLine{position:fixed;z-index:30;pointer-events:none}
+.dragBadge{background:var(--paper);color:var(--blue);border:1px solid var(--blue);font:600 13px "Segoe UI";padding:5px 10px;border-radius:7px;box-shadow:0 4px 12px #10274a30}
+.dragLine{background:var(--blue);border-radius:3px}
+.fold:hover:before{border-color:var(--blue)}
+@media(max-width:440px){#forms{width:100%;justify-content:space-between}}
+#field{--area:#568cde1e;--inside:#4d8df72b;--hover:#15a49330}
+.dark #field{--area:#659bff2b;--inside:#6fa9ff38;--hover:#43ddba40}
+#field .currentGroup:not(.chosen){background-color:var(--area)}
+#field .currentSlot{background-color:var(--inside)}
+#field [data-structure]:hover:not(:has([data-structure]:hover)):not(.chosen){background-color:var(--hover)}
+#field [data-structure]:hover:not(:has([data-structure]:hover)) [data-s]:hover:not(:has([data-s]:hover)){background-color:var(--hover)}
+</style><main>
+<header><div id="forms"><button id="mode" title="Ctrl + M">+ Формула</button><button id="foldAll">Свернуть все</button></div><i></i><button id="undo" title="Ctrl + Z">↶ Отменить</button><button id="redo" title="Ctrl + Y">↷</button><button id="clear">Очистить</button><button id="showGuide">Справка</button></header>
+<div id="keys" role="group" aria-label="Разделы инструментов"></div>
+<article><div contenteditable="plaintext-only" spellcheck="false" id="field" role="textbox" aria-multiline="true" aria-label="Текст и формулы"></div>
+<div id="size" title="Потяни для изменения высоты · Двойной щелчок сбрасывает размер"></div>
+<aside><details id="source"><summary>LaTeX · посмотреть и изменить</summary>
+<textarea id="tex" aria-label="Код LaTeX" spellcheck="false" placeholder="Например, \frac{a}{b}"></textarea>
+<footer><i></i><button id="discard">Отменить правки</button><button id="apply">Применить ↑</button></footer>
+<div id="error" role="alert"></div></details></aside></article>
+<footer id="actions">
+<button id="saved"><svg viewBox="0 0 24 24"><path d="M6 4Q6 3 7 3H17Q18 3 18 4V21L12 17L6 21Z"/></svg>Шаблоны</button>
+<button id="recent"><svg viewBox="0 0 24 24"><path d="M3 5V10H8M3 10A9 9 0 1 1 4 16M12 7V12L15 14"/></svg>История</button>
+<button id="prefs" title="Настройки оформления" aria-label="Настройки оформления"><svg viewBox="0 0 24 24"><path d="M3 6H21M3 12H21M3 18H21"/><path class="knob" d="M6 4H10V8H6ZM14 10H18V14H14ZM7 16H11V20H7Z"/></svg>Настройки</button>
+<button id="theme" aria-label="Тёмная тема" title="Тёмная тема"><svg viewBox="0 0 24 24" class="moon"><path d="M21 14A9.5 9.5 0 0 1 10 3A9.4 9.4 0 1 0 21 14Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2V5M12 19V22M2 12H5M19 12H22M5 5L7 7M17 17L19 19M5 19L7 17M17 7L19 5"/></svg></button>
+<i></i><span id="status" role="status"></span><button id="copy" title="Ctrl + Enter">Копировать всё</button></footer>
+<dialog id="appearance" aria-labelledby="appearanceTitle">
+<div class="dialogTop"><strong id="appearanceTitle">Оформление</strong><i></i><button class="close" aria-label="Закрыть настройки">✕</button></div>
+<div class="settingBody">
+<div class="themeRow"><span>Тема</span><button id="day">Светлая</button><button id="night">Тёмная</button></div>
+<label for="fontText">Размер текста <output id="valueText"></output></label>
+<input id="fontText" type="range" min="12" max="30" step="1">
+<label for="fontMath">Размер формул <output id="valueMath"></output></label>
+<input id="fontMath" type="range" min="14" max="42" step="1">
+<label for="fontLine">Межстрочный интервал <output id="valueLine"></output></label>
+<input id="fontLine" type="range" min="1" max="2.5" step=".05">
+<div id="sample">Пусть <math><mi>x</mi><mo>∈</mo><mi>ℝ</mi></math>.<br>Тогда <math><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn><mo>≥</mo><mn>1</mn></math>.</div>
+<footer><button id="resetStyle">По умолчанию</button><i></i><button class="primary close">Готово</button></footer>
+</div></dialog>
+<dialog id="store" aria-labelledby="storeTitle">
+<div class="dialogTop"><strong id="storeTitle">Шаблоны</strong><i></i><button class="close" aria-label="Закрыть">✕</button></div>
+<div id="saveArea"><form id="saveForm"><select id="scope" aria-label="Что сохранить"></select><input id="titleInput" aria-label="Название шаблона" placeholder="Название шаблона" maxlength="80" autocomplete="off"><button class="primary" id="makeTemplate">Сохранить</button></form></div>
+<div id="histArea"><span id="histCount"></span><i></i><button id="clearHistory">Очистить историю</button></div>
+<div id="notice" role="status"></div><div id="entries"></div>
+</dialog>
+<div id="suggest" hidden></div><dialog id="guide" aria-labelledby="guideTitle">
+<div class="bar"><strong id="guideTitle">Справка</strong><i></i><button id="closeGuide" aria-label="Закрыть справку" title="Закрыть · Esc" autofocus>✕</button></div>
+<nav aria-label="Разделы справки"></nav>
+<div id="pages" tabindex="0">
+<div data-title="Начало">
+<h2>Текст и формулы в одной строке</h2>
+<p>Начни с обычного текста. В месте, где нужна формула, нажми <bdi>+ Формула</bdi> или <kbd>Ctrl + M</kbd>. Голубой фон показывает, какую формулу ты редактируешь.</p>
+<h3>Попробуй набрать дробь</h3>
+<ol><li>Напиши «Вычисли » и нажми <kbd>Ctrl + M</kbd>.</li><li>Введи <code>1/2</code>. После <kbd>/</kbd> единица попадёт в числитель, а курсор перейдёт в знаменатель.</li><li>Нажми <kbd>Esc</kbd>, поставь пробел и допиши «от суммы».</li><li>Нажми <kbd>Ctrl + Enter</kbd> в основном поле, затем <kbd>Ctrl + V</kbd> в чате.</li></ol>
+<h3>Как исправить запись</h3><p>Щёлкни по символу или ячейке внутри формулы. Чтобы продолжить обычный текст, нажми рядом с формулой. <kbd>Enter</kbd> начинает новую строку. Длинный текст переносится автоматически.</p>
+<h3>Переходы между текстом и формулой</h3><p>Нажми → перед формулой, чтобы войти в её начало, или ← сразу после формулы, чтобы войти в конец. Ещё один шаг за внешний край вернёт к тексту. Ctrl + → и Ctrl + ← пропускают соседнюю формулу целиком. Внутри формулы эти сочетания сразу выводят за соответствующий край.</p>
+<p>Стрелки ↑ и ↓ перемещают курсор между строками, включая переносы длинного текста. В дробях, индексах и матрицах они сначала перемещают курсор внутри конструкции. Если в этом направлении нет соседнего поля, курсор переходит на другую строку документа.</p>
+<h3>Подсветка</h3><p>Наведи указатель на элемент, чтобы увидеть границы ближайшей конструкции. Во время ввода синим выделяется текущая конструкция, чуть ярче — поле с курсором. Подсветка видна только в редакторе.</p>
+<h3>Высота поля</h3><p>Потяни полоску под основным полем вверх или вниз. Высота сохраняется между запусками в том же браузере для этого файла. Двойной щелчок по полоске вернёт исходную высоту и сбросит сохранённое значение. Ширина зависит от ширины окна.</p>
+<h3>Черновик</h3><p>Редактор автоматически сохраняет текущую запись и позицию курсора в этом браузере. При следующем открытии того же файла можно продолжить с места остановки. Неприменённые правки LaTeX восстанавливаются отдельно от визуальной записи. «Очистить» очищает и черновик. Для постоянного хранения нескольких записей используй шаблоны.</p>
+</div>
+<div data-title="Быстрый ввод" hidden>
+<h2>Раскладка и автозамена</h2>
+<h3>Латиница в формулах</h3><p>Пиши по-русски или по-украински. Нажми <kbd>Ctrl + M</kbd> и вводи буквы по расположению клавиш английской QWERTY. Например, клавиши <code>ч</code> и <code>н</code> дадут <code>x</code> и <code>y</code>. Для заглавных букв удерживай Shift. Пробел добавляет интервал внутри формулы. Чтобы вернуться к обычному тексту, нажми <kbd>Esc</kbd> или выйди стрелкой за край формулы. Стрелка ← в начале переводит курсор перед формулой, → в конце — после неё. Внутри дроби или индекса стрелки сначала выводят из вложенного поля.</p>
+<p>Раскладка Windows остаётся прежней. Преобразование действует при наборе с физической клавиатуры в формуле и в подсказках команд. Вставленный текст и код в нижней панели остаются без изменений.</p>
+<h3>Сочетания символов</h3>
+<p>В основном поле набирай знаки подряд, без пробелов. Замена происходит сразу.</p>
+<table><tr><th>!=</th><td>≠</td><th>&lt;=</th><td>≤</td></tr>
+<tr><th>&gt;=</th><td>≥</td><th>=&gt;</th><td>⇒</td></tr>
+<tr><th>&lt;=&gt;</th><td>⇔</td><th>-&gt;</th><td>→</td></tr>
+<tr><th>+-</th><td>±</td><th>oo</th><td>∞</td></tr></table>
+<p>Для бесконечности используй две латинские буквы o. В обычном тексте они заменяются в начале слова. В формуле можно также ввести <code>\infty</code>.</p>
+<h3>Команды с подсказками</h3>
+<p>Набери обратную косую черту <code>\</code> и первые буквы команды. Используй ↑ и ↓ для выбора. Подтверди команду пробелом, Tab, Enter или щелчком. Пробел при этом только подтверждает команду. Нажми Esc, чтобы убрать список, или Backspace, чтобы исправить набранное имя.</p>
+<table><tr><th>Команда</th><th>Что появится</th></tr>
+<tr><td><code>\alpha</code>, <code>\beta</code></td><td>α, β</td></tr>
+<tr><td><code>\in</code>, <code>\forall</code>, <code>\exists</code></td><td>∈, ∀, ∃</td></tr>
+<tr><td><code>\R</code>, <code>\N</code>, <code>\Z</code>, <code>\Q</code>, <code>\C</code></td><td>ℝ, ℕ, ℤ, ℚ, ℂ</td></tr>
+<tr><td><code>\sqrt</code>, <code>\root</code></td><td>Квадратный корень или корень с показателем</td></tr>
+<tr><td><code>\frac</code>, <code>\binom</code></td><td>Дробь или биномиальный коэффициент</td></tr>
+<tr><td><code>\matrix</code>, <code>\system</code>, <code>\cases</code></td><td>Матрица, система или кусочная функция</td></tr></table>
+<p>Например, набери <code>\frac</code>, нажми пробел, введи <code>1</code>, нажми Tab и введи <code>2</code>. В нижнем поле LaTeX это же выражение записывается как <code>\frac{1}{2}</code>. Имена в подсказках — сокращения редактора. В буфер копируется полноценный код конструкции.</p>
+</div>
+<div data-title="Формулы" hidden>
+<h2>Символы и шаблоны</h2><h3>Настройка панели</h3><p>Нажми на название раздела, чтобы свернуть или развернуть его. «Свернуть все» оставит только названия. «Развернуть все» вернёт все кнопки.</p><p>Чтобы поменять порядок, перетащи название раздела мышью или пальцем. Синяя линия показывает место вставки. Отпусти раздел над линией или нажми Esc для отмены. Перемещать можно и свёрнутые разделы. С клавиатуры выбери заголовок клавишей Tab и нажми <kbd>Alt + ↑</kbd> или <kbd>Alt + ↓</kbd>.</p><p>Порядок и состояние разделов сохраняются в браузере для этого файла, если доступно локальное хранилище. Команды через <code>\</code> работают и при скрытых кнопках.</p>
+<p>В «Основных» собраны дроби, степени, индексы, корни, биномиальные коэффициенты и скобки. В «Алгебре» находятся обозначения векторов, норма, скалярное произведение, определитель, матрицы и системы. В «Функциях» есть логарифмы, тригонометрия, минимум, максимум и кусочное задание. В разделе «С пределами» собраны ∑, ∏, ∫, lim, ⋃, ⋂ и ⨁.</p>
+<p>Кнопки в группах «Множества», «Логика», «Операции» и «Греческие» вставляют символ в позицию курсора. В тексте он остаётся обычным знаком. В формуле редактор преобразует его в команду LaTeX. Наведи указатель на кнопку, чтобы увидеть команду.</p>
+<h3>Дроби, корни и индексы</h3>
+<p>Для сложной дроби выбери шаблон дроби, введи числитель, нажми <kbd>Tab</kbd> и введи знаменатель. Ещё одно нажатие выведет курсор за дробь. Внутрь можно вставить корень, степень или другую дробь.</p>
+<p>В формуле набери <code>x^2</code> или <code>a_i</code>. Нажми <kbd>→</kbd> в конце индекса, чтобы продолжить на основной строке. Для степени выражения в скобках набери <code>(x+1)^2</code>.</p>
+<h3>Корень любой степени</h3><p>Нажми ⁿ√. Для квадратного корня сразу нажми <kbd>Tab</kbd>. Для корня другой степени сначала введи показатель, затем нажми <kbd>Tab</kbd>. Введи подкоренное выражение. Чтобы вернуться к показателю, щёлкни по знаку корня или нажми <kbd>Shift + Tab</kbd> в подкоренном выражении. Ещё один <kbd>Tab</kbd> выведет курсор за корень. Код кубического корня из x — <code>\sqrt[3]{x}</code>.</p>
+<h3>Логарифм и предел</h3><p>Нажми <bdi>log</bdi>, набери основание и нажми <kbd>Tab</kbd>. Теперь введи аргумент. Для логарифма без основания сразу нажми <kbd>Tab</kbd>. Пример — <code>\log_{2} 8</code>.</p>
+<p>Нажми <bdi>lim</bdi>, введи условие под знаком предела и нажми <kbd>Tab</kbd>. Введи выражение справа. Стрелку → можно набрать как <code>-&gt;</code> в формуле или выбрать в группе «Логика». Пример — <code>\lim_{x\to 0}\frac{\sin x}{x}</code>.</p>
+<h3>Суммы, произведения и интегралы</h3>
+<p>Нажми ∑, ∏ или ∫. Сначала введи нижний предел, затем <kbd>Tab</kbd>, верхний предел и снова <kbd>Tab</kbd>. Теперь вводи выражение справа от знака.</p>
+<h3>Парные скобки</h3><p>Набери открывающую скобку <code>(</code>, <code>[</code> или <code>{</code>. Вторая появится автоматически. Закрывающая клавиша выведет курсор за готовую скобку. Внутри формулы скобки растут по высоте содержимого. Ближайшая пара подсвечивается синим. Для модуля используй <code>|</code> с обеих сторон.</p>
+<p>Чтобы обернуть фрагмент, выдели его мышью или сочетанием Shift со стрелками и нажми открывающую скобку. В формуле также можно нажать кнопку корня, нормы или вектора. Например, выдели <code>a+b</code> и нажми <code>(</code>, затем <code>^2</code>.</p>
+<h3>Алгебра и функции</h3>
+<table><tr><th>Ввод</th><th>Действие</th></tr>
+<tr><td><code>\vec</code>, <code>\overline</code>, <code>\hat</code></td><td>Стрелка, черта или шляпка над выражением</td></tr>
+<tr><td><code>\norm</code>, <code>\inner</code></td><td>Норма и скалярное произведение. В угловых скобках раздели аргументы запятой.</td></tr>
+<tr><td><code>\both</code></td><td>Основание, нижний и верхний индексы. Перемещайся по Tab. Можно сразу набрать <code>x_i^2</code>.</td></tr>
+<tr><td><code>\binom</code></td><td>Введи верхнее число, нажми Tab и введи нижнее.</td></tr>
+<tr><td><code>\bigcup</code>, <code>\bigcap</code>, <code>\bigoplus</code></td><td>Объединение, пересечение и прямая сумма с пределами</td></tr>
+<tr><td><code>\sin</code>, <code>\cos</code>, <code>\ln</code>, <code>\det</code></td><td>Вставь имя функции, затем набери аргумент.</td></tr></table>
+<h3>Системы и кусочные функции</h3><p>Нажми «Система» или «По частям» и задай число строк. В системе каждая строка содержит одно уравнение. В кусочной функции слева вводи выражение, справа — условие. Tab переходит к следующей ячейке, Shift + Tab возвращает к предыдущей. Обе конструкции копируются в LaTeX как <code>cases</code>.</p>
+<h3>Матрицы</h3><p>Нажми «Матрица», выбери от 1 до 10 строк и столбцов и вид скобок. После вставки переходи по ячейкам с помощью <kbd>Tab</kbd> и <kbd>Shift + Tab</kbd>, по строкам — стрелками ↑ и ↓. Щелчок по ячейке сразу переводит в неё курсор.</p>
+</div>
+<div data-title="Шаблоны и история" hidden>
+<h2>Шаблоны</h2>
+<p>Набери сообщение или формулу. Чтобы сохранить только фрагмент, выдели его перед открытием «Шаблонов». Выбери, что сохранить, задай название и нажми «Сохранить». Можно оставить пустые ячейки для будущих значений.</p>
+<p>Для повторного использования поставь курсор в нужное место, открой «Шаблоны» и нажми «Вставить». Выделение будет заменено. Одна формула вставляется прямо в активную формулу. Шаблон с обычным текстом вставляется после неё. Каждая копия редактируется независимо.</p>
+<h3>История сообщений</h3>
+<p>В истории остаются последние 30 сообщений после «Копировать всё» или Ctrl + Enter в основном поле. Обычные Ctrl + C и Ctrl + X историю не пополняют. Новые записи идут первыми. При добавлении 31-й записи самая старая удаляется.</p>
+<p>«Вставить» добавляет запись в документ. «Открыть» заменяет весь документ. Для отмены нажми Ctrl + Z в редакторе. Удалить можно отдельную запись или всю историю. Очистка истории не затрагивает шаблоны.</p>
+<h3>Оформление</h3>
+<p>В «Настройках» можно отдельно менять размер текста и формул, межстрочный интервал и тему. Кнопка с луной или солнцем переключает тему сразу. «По умолчанию» возвращает светлую тему, текст 16 px, формулы 20 px и интервал 1,75.</p>
+<h3>Где хранятся данные</h3><p>Записи и настройки сохраняются локально в профиле браузера для этого файла. На общем компьютере они доступны другим пользователям профиля. Если очистить данные браузера, сменить профиль, переместить или переименовать файл, записи могут стать недоступны. Черновик тоже доступен другим пользователям этого профиля. Если один файл открыт в нескольких окнах, они используют общий черновик.</p>
+</div>
+<div data-title="Копирование" hidden>
+<h2>Как перенести формулу или её часть</h2>
+<h3>Целая формула</h3><p>Щёлкни внутри неё и нажми <kbd>Ctrl + C</kbd> без выделения. Щёлкни в месте вставки и нажми <kbd>Ctrl + V</kbd>. В редакторе копию можно менять независимо от оригинала. Во внешнее текстовое поле попадёт LaTeX.</p>
+<h3>Фрагмент</h3><p>Протяни мышью по нужным символам или удерживай <kbd>Shift</kbd> и нажимай ← или →. Выделенная часть подсветится. Например, можно скопировать несколько знаков из числителя и вставить их в знаменатель.</p>
+<p>При выходе за границу вложенного элемента выделение может охватить всю конструкцию. Перед вырезанием проверь подсветку. <kbd>Ctrl + X</kbd> без выделения внутри формулы вырезает её целиком.</p>
+<h3>Всё сообщение</h3><p>Кнопка «Копировать всё» копирует текст, формулы и переносы строк. Если есть только одна формула, в буфер попадёт её код без разделителей. В смешанном тексте формулы обрамляются <code>\(…\)</code>.</p>
+<p>Если удалил лишнее, вернись в основное поле и нажми <kbd>Ctrl + Z</kbd>. Так можно отменить и очистку всего сообщения.</p>
+</div>
+<div data-title="LaTeX" hidden>
+<h2>Из кода в редактируемую формулу</h2>
+<p>Раскрой панель «LaTeX» под полоской. В ней находится код всего сообщения. Отредактируй его или вставь свой и нажми «Применить ↑». Редактор сам распознаёт отдельную формулу и текст с формулами.</p>
+<h3>Формула</h3><p>Для одной формулы достаточно кода без внешних разделителей. Обычный текст можно вводить в том же поле.</p>
+<pre>\sum_{i=1}^{n}\frac{x_i}{n}</pre>
+<h3>Сообщение</h3><p>Редактор ищет команды LaTeX в тексте. Чтобы точно указать границы выражения, используй <code>\(…\)</code>, <code>\[…\]</code>, <code>$…$</code> или <code>$$…$$</code>.</p>
+<pre>Пусть \(x\in\mathbb{R}\). Докажи, что \(x^2\geq 0\).</pre>
+<h3>Применение правок</h3><p>Нажми «Применить ↑» или <kbd>Ctrl + Enter</kbd> в нижнем поле. Код заменит всё содержимое основного поля. Пока правки не применены, верхнее поле заблокировано. «Отменить правки» возвращает код исходного сообщения.</p>
+<p>Редактор понимает команды панели, базовые функции, дроби, корни, суммы, индексы и матрицы <code>matrix</code>, <code>pmatrix</code>, <code>bmatrix</code>, <code>vmatrix</code>. Поддержка LaTeX частичная. Если появилась ошибка, проверь команду и парные скобки возле указанной позиции.</p>
+</div>
+<div data-title="Клавиши" hidden><h2>Горячие клавиши</h2>
+<h3>Основное поле</h3>
+<table><tr><th>Ctrl + M</th><td>Начать формулу в тексте</td></tr>
+<tr><th>Enter</th><td>Начать новую строку. В режиме формул откроется следующий блок формулы.</td></tr>
+<tr><th>Ctrl + Enter</th><td>Скопировать всё сообщение</td></tr>
+<tr><th>Ctrl + C, X, V</th><td>Копировать, вырезать, вставить</td></tr>
+<tr><th>Ctrl + Z</th><td>Отменить действие</td></tr>
+<tr><th>Ctrl + Y или Ctrl + Shift + Z</th><td>Повторить действие</td></tr></table>
+<h3>Подсказки команд</h3><table><tr><th>\</th><td>Начать команду</td></tr><tr><th>↑ или ↓</th><td>Переместиться по списку</td></tr><tr><th>Пробел, Tab или Enter</th><td>Вставить выбранный символ или шаблон</td></tr><tr><th>Esc</th><td>Закрыть подсказки</td></tr></table>
+<h3>Внутри формулы</h3>
+<table><tr><th>/ &nbsp; ^ &nbsp; _</th><td>Дробь, степень, нижний индекс</td></tr>
+<tr><th>← или →</th><td>Перейти к соседней позиции</td></tr><tr><th>Ctrl + ← или →</th><td>Перейти за край формулы или пропустить соседнюю формулу</td></tr>
+<tr><th>↑ или ↓</th><td>Перейти между полями конструкции или строками документа</td></tr>
+<tr><th>Tab или Shift + Tab</th><td>Следующее или предыдущее поле</td></tr>
+<tr><th>Home или End</th><td>Начало или конец текущего поля</td></tr>
+<tr><th>Shift + ← или →</th><td>Расширить или сократить выделение</td></tr>
+<tr><th>Shift + Home или End</th><td>Выделить до начала или конца поля</td></tr>
+<tr><th>Ctrl + A</th><td>Выделить активную формулу</td></tr>
+<tr><th>Backspace или Delete</th><td>Удалить элемент слева или справа либо выделение</td></tr>
+<tr><th>Пробел</th><td>Добавить интервал в формулу. В LaTeX он записывается как <code>\,</code>.</td></tr><tr><th>Esc</th><td>Перейти к тексту после формулы</td></tr><tr><th>← в начале или → в конце</th><td>Выйти из формулы с соответствующей стороны</td></tr></table>
+<h3>Панель LaTeX и справка</h3>
+<table><tr><th>Ctrl + Enter</th><td>В поле LaTeX применить правки</td></tr><tr><th>Esc</th><td>Закрыть справку или окно матрицы</td></tr></table>
+</div></div></dialog>
+<dialog id="dialog"><h3>Матрица</h3><label>Строки <select id="rows"></select></label><label>Столбцы <select id="cols"></select></label><br><label>Скобки <select id="br"><option value="pmatrix">( )</option><option value="bmatrix">[ ]</option><option value="vmatrix">| |</option><option value="matrix">Без скобок</option></select></label><footer><button id="cancel">Отмена</button><button id="add" class="on">Вставить</button></footer></dialog>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),f=$('field'),D=$('dialog'),bs='\\';
+const groups={
+'Множества':'∀forall ∃exists ∄nexists ∈in ∉notin ⊂subset ⊆subseteq ⊃supset ⊇supseteq ∪cup ∩cap ∅emptyset ∖setminus ℕN ℤZ ℚQ ℝR ℂC',
+'Логика':'∀forall ∃exists ¬neg ∧land ∨lor ⇒Rightarrow ⇔Leftrightarrow →to ↦mapsto ⊢vdash ⊨models ⊥bot ⊤top ≡equiv ≠ne ∴therefore ∵because',
+'Операции':'±pm ×times ⋅cdot ÷div ≤le ≥ge ≠ne ≈approx ≡equiv ∞infty ∂partial ∇nabla ⊕oplus ⊗otimes ∘circ ∥parallel ⊥perp …ldots ⋯cdots ⋮vdots ⋱ddots',
+'Греческие':'αalpha βbeta γgamma δdelta εvarepsilon ζzeta ηeta θtheta ιiota κkappa λlambda μmu νnu ξxi πpi ρrho σsigma τtau υupsilon φvarphi χchi ψpsi ωomega ΓGamma ΔDelta ΘTheta ΛLambda ΞXi ΠPi ΣSigma ΦPhi ΨPsi ΩOmega'};
+let codes={};for(let list of Object.values(groups))for(let v of list.split(' '))codes[v[0]]=bs+(v.length==2?'mathbb{'+v[1]+'}':v.slice(1));
+let doc=[],pos=0,active=-1
+function btn(parent,label,title,fn){let b=document.createElement('button');b.textContent=label;b.title=title;b.onclick=()=>{f.focus();fn()};$(parent).append(b);return b}
+document.onmousedown=e=>{if(e.target.closest('button')&&!D.open&&!shelf.open&&!prefs.open)e.preventDefault()}
+let a=[],p=0,root=a,back=[],ahead=[],slots=[],parents=new Map(),all=[];
+function index(){slots=[];parents.clear();all=[];function visit(s){slots.push(s);for(let i=0;i<=s.length;i++){all.push([s,i]);let n=s[i];if(n?.args)n.args.forEach((v,j)=>{parents.set(v,{s,i,n,j});visit(v)})}}visit(root)}
+
+function offset(n,j){let i=0;for(let child of f.childNodes){if(n===f&&j--===0)return i;if(n===child&&child.nodeType===3)return i+j;if(child.contains(n)&&n!==f)return i;i+=child.nodeType===3?child.length:child.matches('.eq')?1:0}return i}
+function selection(){let s=getSelection();if(active>=0||!s.rangeCount||!f.contains(s.anchorNode)||!f.contains(s.focusNode))return [pos,pos];return [offset(s.anchorNode,s.anchorOffset),offset(s.focusNode,s.focusOffset)].sort((a,b)=>a-b)}
+function caret(j){let s=getSelection(),i=0;for(let n of f.childNodes){if(n.nodeType===3){if(j<=n.length){s.collapse(n,j);return}j-=n.length}else if(!j){s.collapse(f,i);return}else j--;i++}s.collapse(f,i)}
+function state(){return JSON.stringify([doc,selection()[0],active,slots.indexOf(a),p])}
+function restore(from,to){mark=null;if(!from.length)return;to.push(state());let i;[doc,pos,active,i,p]=JSON.parse(from.pop());root=active<0?[]:doc[active];index();a=slots[i]||root;draw()}
+function save(){back.push(state());if(back.length>160)back.shift();ahead=[]}
+function edit(fn){verticalGoal=null;save();fn();mark=null;draw()}
+function replace(x,y,t){doc=doc.slice(0,x).concat(t.split(''),doc.slice(y));pos=x+t.length}
+function insert(t){let [x,y]=selection();edit(()=>replace(x,y,t))}
+function start(){let [x,y]=selection();root=a=doc.slice(x,y).flatMap(n=>Array.isArray(n)?n:[n]);doc.splice(x,y-x,root);active=pos=x;p=a.length}
+function leave(t='',left=false){mark=null;if(active<0)return;if(t||!root.length)save();pos=active;if(root.length){if(!left)pos++}else doc.splice(active,1);active=-1;root=a=[];p=0;if(t)replace(pos,pos,t);draw()}
+$('mode').onclick=()=>{f.focus();if(active<0)edit(start);else leave()}
+function type(c){edit(()=>{dropMath();let sym=replaceSymbol(a,p,c);if(sym){a[p-1]=sym;return}a.splice(p,0,...c);p+=[...c].length})}
+function enter(t,r=1,c=1,wrap=false){edit(()=>{
+let wasText=active<0;if(wasText)start()
+let rsel=rangeMath(),base=rsel?a.slice(...rsel):[];dropMath()
+if(wasText&&a.length){base=a.splice(0);p=0}
+if((t==='sup'||t==='sub')&&!base.length){
+ let u=parents.get(a)
+ if(u&&u.j===1&&((t==='sup'&&u.n.t==='sub')||(t==='sub'&&u.n.t==='sup'))&&p===a.length){a=u.s;p=u.i+1}
+}
+let square=t==='sqrt';if(square){t='root';r=2}
+if(wrap&&p&&!base.length){let start=p-1,last=a[start];if(last===')'||last===']'){let d=1;while(start&&d){let x=a[--start];if(x===last)d++;if(x===(last===')'?'(':'['))d--}if(d)start=p-1}
+else if(/^[0-9]$/.test(last))while(start&&/^[0-9.]$/.test(a[start-1]))start--;
+if(!['+','-','=','<','>',',',' '].includes(last)){base=a.splice(start,p-start);p=start}}
+if(base.length===1&&((t==='sup'&&base[0].t==='sub')||(t==='sub'&&base[0].t==='sup'))){
+ let old=base[0],args=t==='sup'?[...old.args,[]]:[old.args[0],[],old.args[1]]
+ a.splice(p,0,make('both',args));a=args[t==='sup'?2:1];p=0;return
+}
+let args=Array.from({length:r*c},()=>[]);if(base.length)args[t==='root'?1:0]=base;
+a.splice(p,0,{t,r,c,args});if(base.length&&fences[t]){p++;return}a=args[square||base.length&&args.length>1&&t!=='root'?1:0];p=a.length})}
+for(let id of ['rows','cols'])for(let i=1;i<=10;i++)$(id).add(new Option(i,i,false,i==2))
+$('cancel').onclick=()=>D.close();$('add').onclick=()=>{let t=D.dataset.form;D.close();f.focus();enter(t==='matrix'?$('br').value:'cases',+$('rows').value,t==='matrix'?+$('cols').value:t==='cases'?2:1)}
+const pairs={par:'()',abs:'||',pmatrix:'()',bmatrix:'[]',vmatrix:'||',matrix:''},big={sum:'∑',int:'∫',prod:'∏',bigcup:'⋃',bigcap:'⋂',bigoplus:'⨁'}
+
+const fences={par:'()',square:'[]',brace:'{}',abs:'||',norm:'‖‖',inner:'⟨⟩'}
+const delimiters={par:['(',')'],square:['[',']'],brace:['\\{','\\}'],abs:['|','|'],norm:['\\lVert ','\\rVert '],inner:['\\langle ','\\rangle ']}
+const accents={vec:'→',overline:'¯',hat:'^'}
+const functions=['sin','cos','tan','cot','ln','exp','max','min','det','arctan','arcsin','arccos']
+const templates={
+ frac:['a⁄b','Дробь',2],sup:['xⁿ','Степень',2],sub:['xₙ','Индекс',2],sqrt:['√','Квадратный корень'],root:['ⁿ√','Корень произвольной степени',2],sum:['∑','Сумма',2],prod:['∏','Произведение',2],int:['∫','Интеграл',2],lim:['lim','Предел'],log:['log','Логарифм'],
+ vec:['v⃗','Вектор'],overline:['z̅','Черта сверху'],hat:['x̂','Шляпка'],norm:['‖x‖','Норма'],inner:['⟨x,y⟩','Скалярное произведение'],binom:['(ⁿₖ)','Биномиальный коэффициент',2],both:['xᵢⁿ','Два индекса',3],
+ bigcup:['⋃','Объединение семейства',2],bigcap:['⋂','Пересечение семейства',2],bigoplus:['⨁','Прямая сумма',2],
+ par:['(x)','Круглые скобки'],square:['[x]','Квадратные скобки'],brace:['{x}','Фигурные скобки'],abs:['|x|','Модуль'],cases:['По частям','Кусочная функция'],system:['Система','Система уравнений'],matrix:['Матрица','Вставить матрицу']
+}
+function make(t,args){return {t,args,c:1,r:args.length}}
+function insertFunction(name){edit(()=>{if(active<0)start();dropMath();a.splice(p++,0,{t:'fn',name,args:[]})})}
+function runTemplate(t){
+ if(functions.includes(t))return insertFunction(t)
+ if(['system','cases','matrix'].includes(t)){
+ D.dataset.form=t;D.querySelector('h3').textContent=templates[t][1]
+ for(let id of ['cols','br'])$(id).parentElement.hidden=t!=='matrix'
+ D.showModal();return
+ }
+ enter(t,templates[t][2]||1,1,t==='sup'||t==='sub')
+}
+const panelStateKey='formula.folded.v1'
+let folded=new Set()
+try{folded=new Set(JSON.parse(localStorage.getItem(panelStateKey)||'[]'))}catch{}
+const panels=[]
+function refreshGroups(save=false){
+ for(let {id,title,box,trigger,items} of panels){
+  let open=!folded.has(id)
+  box.classList.toggle('folded',!open)
+  items.hidden=!open;trigger.setAttribute('aria-expanded',String(open))
+  trigger.title=(open?'Свернуть':'Развернуть')+' раздел «'+title+'»'+' · Перетащи для перемещения'
+ }
+ let all=panels.every(g=>folded.has(g.id))
+ $('foldAll').textContent=all?'Развернуть все':'Свернуть все'
+ if(save)try{localStorage.setItem(panelStateKey,JSON.stringify([...folded]))}catch{}
+}
+function panel(id,title,symbols=false){
+ let box=document.createElement('div'),trigger=document.createElement('button'),items=document.createElement('div')
+ box.className='toolgroup'
+ trigger.className='fold';trigger.textContent=title;trigger.setAttribute('aria-controls',id)
+ items.id=id;items.className=symbols?'strip symbols':'strip tools';items.setAttribute('role','group');items.setAttribute('aria-label',title)
+ box.append(trigger,items);$('keys').append(box);panels.push({id,title,box,trigger,items})
+ trigger.onclick=()=>{if(folded.has(id))folded.delete(id);else folded.add(id);refreshGroups(true)}
+}
+function toolLine(id,title,names){
+ panel(id,title)
+ for(let t of names.split(' ')){
+  let [txt,h]=templates[t]||[t,t]
+  let b=btn(id,txt,h+' · '+bs+t,()=>runTemplate(t));b.dataset.tool=t;b.setAttribute('aria-label',h)
+  if(t==='matrix')b.id='mat'
+ }
+}
+toolLine('basic','Основные','frac sup sub both root binom par square brace abs')
+toolLine('algebra','Алгебра','vec overline hat norm inner det matrix system')
+toolLine('functions','Функции','log ln exp sin cos tan cot arcsin arccos arctan min max cases')
+toolLine('bounds','С пределами','sum prod int lim bigcup bigcap bigoplus')
+for(let k in groups){
+ panel(k,k,true)
+ for(let v of groups[k].split(' '))btn(k,v[0],codes[v[0]],()=>active<0?insert(v[0]):type(v[0]))
+}
+$('foldAll').onclick=()=>{folded=panels.every(g=>folded.has(g.id))?new Set():new Set(panels.map(g=>g.id));refreshGroups(true)}
+const groupOrderKey='formula.groupOrder.v1'
+const groupHost=$('keys')
+let movingGroup=null
+function saveGroupOrder(){
+ try{localStorage.setItem(groupOrderKey,JSON.stringify(panels.map(g=>g.id)))}catch{}
+}
+function restoreGroupOrder(){
+ try{
+  const ids=JSON.parse(localStorage.getItem(groupOrderKey)||'[]')
+  if(!Array.isArray(ids))return
+  const ordered=[...new Set(ids)].map(id=>panels.find(g=>g.id===id)).filter(Boolean)
+  panels.splice(0,panels.length,...ordered,...panels.filter(g=>!ordered.includes(g)))
+  for(const g of panels)groupHost.append(g.box)
+ }catch{}
+}
+function placeGroup(g,slot){
+ const old=panels.indexOf(g)
+ if(slot>old)slot--
+ if(old===slot)return
+ panels.splice(old,1)
+ groupHost.insertBefore(g.box,panels[slot]?.box||null)
+ panels.splice(slot,0,g)
+ saveGroupOrder()
+}
+function finishGroupMove(commit){
+ const d=movingGroup
+ if(!d)return
+ movingGroup=null
+ if(d.g.trigger.hasPointerCapture(d.pointer))d.g.trigger.releasePointerCapture(d.pointer)
+ if(!d.badge)return
+ d.badge.remove();d.line.remove();d.g.box.classList.remove('moving')
+ document.body.classList.remove('reordering')
+ if(commit&&d.slot!=null)placeGroup(d.g,d.slot)
+ window.addEventListener('click',stopGroupClick,true)
+ setTimeout(()=>window.removeEventListener('click',stopGroupClick,true),0)
+}
+function stopGroupClick(e){e.preventDefault();e.stopImmediatePropagation()}
+function trackGroupMove(e){
+ const d=movingGroup
+ if(!d||d.pointer!==e.pointerId)return
+ const x=e.clientX,y=e.clientY
+ if(!d.badge){
+  if(Math.hypot(x-d.x,y-d.y)<5)return
+  d.badge=document.createElement('div');d.badge.className='dragBadge';d.badge.textContent=d.g.title
+  d.line=document.createElement('div');d.line.className='dragLine'
+  document.body.append(d.badge,d.line)
+  d.g.box.classList.add('moving');document.body.classList.add('reordering')
+ }
+ d.badge.style.left=Math.min(innerWidth-d.badge.offsetWidth-4,x+12)+'px'
+ d.badge.style.top=Math.max(0,y-14)+'px'
+ const host=groupHost.getBoundingClientRect()
+ if(x<host.left-20||x>host.right+20||y<host.top-26||y>host.bottom+26){
+  d.line.hidden=true;d.slot=null;return
+ }
+ let best=Infinity,target,r
+ for(const g of panels){
+  const b=g.box.getBoundingClientRect()
+  const dist=Math.max(0,b.top-y,y-b.bottom)*10000+Math.max(0,b.left-x,x-b.right)
+  if(dist<best){best=dist;target=g;r=b}
+ }
+ const side=target.box.classList.contains('folded')&&y>=r.top&&y<=r.bottom
+ const label=target.trigger.getBoundingClientRect()
+ const middle=side?r.left+r.width/2:x<=label.right?label.top+label.height/2:r.top+r.height/2
+ const coord=side?x:y
+ const i=panels.indexOf(target)
+ const after=Math.abs(coord-middle)<2?i>panels.indexOf(d.g):coord>middle
+ d.slot=i+Number(after)
+ d.line.hidden=target===d.g
+ Object.assign(d.line.style,{
+  left:(side?(after?r.right+2:r.left-4):r.left)+'px',
+  top:(side?r.top:(after?r.bottom+1:r.top-3))+'px',
+  width:(side?2:r.width)+'px',height:(side?r.height:2)+'px'
+ })
+}
+function allowGroupMove(g){
+ let b=g.trigger
+ b.onpointerdown=e=>{
+  if(e.button!==0||!e.isPrimary||movingGroup)return
+  movingGroup={g,pointer:e.pointerId,x:e.clientX,y:e.clientY}
+  b.setPointerCapture(e.pointerId)
+ }
+ b.onpointermove=trackGroupMove
+ b.onpointerup=e=>{if(movingGroup?.pointer===e.pointerId)finishGroupMove(true)}
+ b.onlostpointercapture=b.onpointercancel=()=>{if(movingGroup?.g===g)finishGroupMove(false)}
+ b.onkeydown=e=>{
+  if(!e.altKey||!['ArrowDown','ArrowUp'].includes(e.key))return
+  e.preventDefault();let i=panels.indexOf(g)
+  placeGroup(g,Math.max(0,Math.min(panels.length,i+(e.key==='ArrowDown'?2:-1))))
+  b.focus()
+ }
+ b.setAttribute('aria-keyshortcuts','Alt+ArrowUp Alt+ArrowDown')
+}
+window.addEventListener('blur',()=>finishGroupMove(false))
+window.addEventListener('keydown',e=>{if(movingGroup&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();finishGroupMove(false)}},true)
+restoreGroupOrder()
+panels.forEach(allowGroupMove)
+refreshGroups()
+const substitutions={'!=':'≠','<=':'≤','>=':'≥','=>':'⇒','≤>':'⇔','->':'→','+-':'±','oo':'∞'}
+function replaceSymbol(s,i,ch){
+ let key=s[i-1]+ch
+ if(key==='oo'&&active<0&&/[a-z]/i.test(s[i-2]||''))return
+ return substitutions[key]
+}
+function textEntry(t){
+ if(t.length!==1)return insert(t)
+ let [x,y]=selection(),to=x===y&&replaceSymbol(doc,x,t)
+ if(to)return edit(()=>replace(x-1,x,to))
+ insert(t)
+}
+function physical(e){
+ if(!e.code||e.key.length!==1)return e.key
+ if(/^Key[A-Z]$/.test(e.code)&&/[а-яёіїєґ]/i.test(e.key)){
+ let letter=e.code.slice(-1)
+ return e.key===e.key.toUpperCase()?letter:letter.toLowerCase()
+ }
+ const map={BracketLeft:'[{',BracketRight:']}',Semicolon:';:',Quote:"'\"",Comma:',<',Period:'.>',Slash:'/?',Backslash:'\\|',Backquote:'~∼'}
+ if(map[e.code]&&(/[а-яёіїєґ]/i.test(e.key)||e.code==='Slash'&&'.,'.includes(e.key)||e.code==='Backslash'&&e.key==='/'))return map[e.code][+e.shiftKey]
+ if(e.shiftKey&&/^Digit/.test(e.code))return ')!@#$%^&*('[+e.code.slice(-1)]||e.key
+ return e.key
+}
+let command=null,choices=[],pick=0
+const popup=$('suggest')
+function dismiss(){command=null;popup.hidden=true}
+function showCommands(){
+ let q=command.toLowerCase(),names=[...new Set([...Object.keys(templates),...functions,...symbols.keys()])].filter(t=>/^[A-Za-z]+$/.test(t)&&t.toLowerCase().startsWith(q))
+ choices=names.sort((u,v)=>rank(u)-rank(v)).slice(0,6)
+ function rank(t){return t===command?0:t.toLowerCase()===q?1:t.startsWith(command)?2:3}
+ if(pick>=choices.length)pick=0
+ popup.replaceChildren();popup.hidden=false
+ let head=document.createElement('div');head.textContent=bs+command+(choices.length?'':'  ·  Нет совпадений');popup.append(head)
+ choices.forEach((t,i)=>{let b=btn('suggest',bs+t,'Вставить',()=>commit(t));let span=document.createElement('span');span.textContent=templates[t]?.[0]||symbols.get(t)||t;b.append(span);b.classList.toggle('on',i===pick)})
+ let r=f.querySelector('.caret')?.getBoundingClientRect()||getSelection().getRangeAt(0).getBoundingClientRect()
+ if(!r.height)r=f.getBoundingClientRect()
+ popup.style.left=Math.max(4,Math.min(r.left,innerWidth-popup.offsetWidth-8))+'px'
+ popup.style.top=Math.max(4,r.bottom+popup.offsetHeight+8<innerHeight?r.bottom+5:r.top-popup.offsetHeight-5)+'px'
+}
+function commit(t){
+ if(!t)return
+ dismiss()
+ if(templates[t]||functions.includes(t))return runTemplate(t)
+ let ch=symbols.get(t);if(ch)active<0?insert(ch):type(ch)
+}
+function commandKey(k){
+ if(command===null&&k!==bs)return false
+ if(['Shift','CapsLock','Control','Meta'].includes(k))return false
+ if(command===null){command='';pick=0}
+ else if(k==='Escape'){dismiss();return true}
+ else if(k==='Backspace'){if(!command){dismiss();return true}command=command.slice(0,-1);pick=0}
+ else if(k==='ArrowDown'||k==='ArrowUp'){let count=choices.length||1;pick=(pick+(k==='ArrowDown'?1:-1)+count)%count}
+ else if(['Tab','Enter',' '].includes(k)){commit(choices[pick]);return true}
+ else if(/^[A-Za-z]$/.test(k)){command+=k;pick=0}
+ else if(k===bs&&!command){dismiss();active<0?insert(bs):type('∖');return true}
+ else {let name=command;dismiss();if(choices.includes(name))commit(name);else if(active<0)insert(bs+name);return false}
+ showCommands();return true
+}
+document.addEventListener('mousedown',e=>{if(!popup.contains(e.target))dismiss()},true)
+f.addEventListener('blur',dismiss)
+function highlightText(){
+ if(!globalThis.CSS?.highlights)return
+ CSS.highlights.delete('brackets')
+ let sel=getSelection()
+ if(active>=0||!sel.isCollapsed||!f.contains(sel.anchorNode))return
+ let [i]=selection(),stack=[],last=null
+ for(let j=0;j<doc.length;j++){
+ let c=doc[j];if(typeof c!=='string')continue
+ if('([{'.includes(c))stack.push(j)
+ else if(')]}'.includes(c)&&stack.length){
+ let left=stack.pop()
+ if('([{'.indexOf(doc[left])===')]}'.indexOf(c)&&left<=i&&i<=j+1&&(!last||left>last[0]))last=[left,j]
+ }}
+ if(!last)return
+ let h=new Highlight(),start=0
+ for(let el of f.childNodes){
+ if(el.nodeType===3){
+ for(let k of last)if(k>=start&&k<start+el.length){let r=new Range();r.setStart(el,k-start);r.setEnd(el,k-start+1);h.add(r)}
+ start+=el.length
+ }else start++
+ }
+ CSS.highlights.set('brackets',h)
+}
+document.addEventListener('selectionchange',highlightText)
+function pairKey(k){
+ let open={'(':'par','[':'square','{':'brace','|':'abs','⟨':'inner','‖':'norm'}[k]
+ if(!open&&![')',']','}','⟩','‖'].includes(k))return false
+ if(active<0){
+  let [x,y]=selection()
+  if(x===y&&doc[x]===k&&(!open||k==='|')){pos=x+1;caret(pos);return true}
+  if(!open)return false
+  edit(()=>{doc.splice(y,0,fences[open][1]);doc.splice(x,0,k);pos=x===y?x+1:y+2});return true
+ }
+ let s=a
+ if(!open||k==='|'||k==='‖'){
+  while(parents.has(s)){let u=parents.get(s)
+   if(fences[u.n.t]){
+    if(fences[u.n.t][1]===k){mark=null;a=u.s;p=u.i+1;draw();return true}
+    break
+   }
+   s=u.s
+  }
+ }
+ if(open){enter(open);return true}
+ return false
+}
+function paired(n,body){
+ let [l,r]=fences[n.t],left=m('mo',l),right=m('mo',r)
+ for(let e of [left,right]){e.setAttribute('stretchy','true');e.setAttribute('fence','true')}
+ let group=m('mrow',left,body,right)
+ if(highlight===n)group.classList.add('match')
+ return group
+}
+let highlight=null
+function markPair(){
+ highlight=null
+ if(active<0)return
+ let s=a
+ while(parents.has(s)){let u=parents.get(s);if(fences[u.n.t]){highlight=u.n;return}s=u.s}
+ if(fences[a[p-1]?.t])highlight=a[p-1];else if(fences[a[p]?.t])highlight=a[p]
+}
+
+function latex(s){return s.map(n=>{
+if(typeof n=='string')return codes[n]?codes[n]+' ':n==' '?'\\,': '#%{}$&_'.includes(n)?bs+n:n;
+let {t,args,c}=n,v=args.map(x=>latex(x).trim()),[x,y]=v;
+if(t==='fn')return bs+n.name+' ';
+if(t==='text')return '\\text{'+n.value+'}'
+if(accents[t])return bs+t+'{'+x+'}'
+if(t==='binom')return '\\binom{'+x+'}{'+y+'}'
+if(t==='both')return (args[0].length===1&&typeof args[0][0]==='string'?x:'{'+x+'}')+'_{'+y+'}^{'+v[2]+'}'
+if(fences[t])return '\\left'+delimiters[t][0]+x+'\\right'+delimiters[t][1]
+if(t==='root')return '\\sqrt'+(x?'['+x+']':'')+'{'+y+'}';
+if(t==='log'||t==='lim')return bs+t+(x?'_{'+x+'}':'')+' ';
+if(t==='frac')return '\\frac{'+x+'}{'+y+'}';
+if(t==='sqrt')return '\\sqrt{'+x+'}';
+if(t==='sup'||t==='sub')return (args[0].length===1&&typeof args[0][0]=='string'?x:'{'+x+'}')+(t==='sup'?'^':'_')+'{'+y+'}';
+if(big[t])return bs+t+'_{'+x+'}^{'+y+'}';
+if(t==='par'||t==='abs')return '\\left'+pairs[t][0]+x+'\\right'+pairs[t][1];
+return '\\begin{'+t+'}'+v.map((z,j)=>(j?(j%c?' & ':' \\\\ '):'')+(z||'{}')).join('')+'\\end{'+t+'}'
+}).join('')}
+function m(tag,...children){let e=document.createElementNS('http://www.w3.org/1998/Math/MathML',tag);e.append(...children);return e}
+function node(n){
+if(n===' '){let gap=m('mspace');gap.setAttribute('width','0.25em');return gap}
+if(typeof n==='string')return m(/[0-9]/.test(n)?'mn':/\p{L}/u.test(n)?'mi':'mo',n);
+let {t,args,c}=n,v=args.map(row),[x,y]=v;
+if(t==='fn'){let g=m('mspace');g.setAttribute('width','0.18em');return m('mrow',m('mi',n.name),g)}
+if(t==='text')return m('mtext',n.value)
+if(fences[t])return paired(n,x)
+if(t==='both')return m('msubsup',...v)
+if(t==='binom'){let q=m('mfrac',x,y);q.setAttribute('linethickness','0');return m('mrow',m('mo','('),q,m('mo',')'))}
+if(accents[t]){let op=m('mo',accents[t]);op.setAttribute('stretchy','true');let q=m('mover',x,op);q.setAttribute('accent','true');return q}
+if(t==='root'||t==='sqrt'){
+ let body=t==='sqrt'?x:y,degree=t==='root'&&(args[0].length||a===args[0])
+ let inset=m('mspace'),pad=m('mspace')
+ inset.setAttribute('width','0.07em');inset.setAttribute('height','0.72em');inset.setAttribute('depth','0.08em')
+ pad.setAttribute('width','0.09em')
+ body.prepend(inset);body.append(pad)
+ if(degree&&!args[0].length)x.querySelector('.ph')?.remove()
+ let z=degree?m('mroot',body,x):m('msqrt',body)
+ z.classList.add('radical');z.degreeRef=t==='root'?args[0]:null;return z
+}
+if(t==='lim'||t==='log'){let op=m('mi',t),gap=m('mspace');gap.setAttribute('width','0.26em');return m('mrow',args[0].length||a===args[0]?m(t==='lim'?'munder':'msub',op,x):op,gap)}
+if(big[t])return m(t=='int'?'msubsup':'munderover',m('mo',big[t]),x,y);
+if(['sup','sub','frac','sqrt'].includes(t))return m('m'+t,...v)
+let inner=x;if(t.endsWith('matrix')||t==='cases'){inner=m('mtable');if(t==='cases')inner.setAttribute('columnalign','left');for(let j=0;j<v.length;j+=c)inner.append(m('mtr',...v.slice(j,j+c).map(z=>m('mtd',z))))}
+if(t==="cases")return m("mrow",m("mo","{"),inner);let h=pairs[t];return h?m('mrow',m('mo',h[0]),inner,m('mo',h[1])):inner}
+function row(s){let e=m('mrow');e.slotRef=s;e.setAttribute('data-s',slots.indexOf(s));for(let i=0;i<=s.length;i++){
+if(active>=0&&s===a&&p===i){let h=m('mspace');for(let [k,v] of Object.entries({height:'0.72em',depth:'0.08em',width:'2px',class:'caret'}))h.setAttribute(k,v);e.append(h)}
+if(i<s.length||!s.length){let z=s.length?node(s[i]):m('mi','□');if(!s.length)z.setAttribute('class','ph');if(s[i]?.args?.length)z.setAttribute('data-structure',s[i].t);z.setAttribute('data-i',i);e.append(z)}}return e}
+
+
+
+
+const symbols=new Map(Object.entries(codes).map(([k,v])=>[v.slice(1),k]))
+for(let [name,ch] of Object.entries({neq:'≠',leq:'≤',geq:'≥',epsilon:'ε',phi:'φ',rightarrow:'→',implies:'⇒',iff:'⇔',varnothing:'∅',wedge:'∧',vee:'∨',lnot:'¬',cdots:'⋯',ldots:'…',dots:'…',vert:'|',lvert:'|',rvert:'|',quad:' ',qquad:' '}))symbols.set(name,ch)
+for(let ch of 'RNZQC')symbols.set(ch,symbols.get('mathbb{'+ch+'}'))
+function parseMath(str){
+ let i=0,depth=0
+ const error=msg=>{throw Error(msg+' (позиция '+(i+1)+')')}
+ const skip=()=>{while(/\s/.test(str[i]||''))i++}
+ function take(t){if(str.startsWith(t,i)){i+=t.length;return true}return false}
+ function need(t){if(!take(t))error('Ожидается '+t)}
+ const block=(t,args,c=1)=>({t,args,c,r:args.length/c})
+ function arg(){skip();if(i>=str.length||str[i]==='}')error('Нужен аргумент');if(++depth>80)error('Слишком много вложений');let v=atom();depth--;return v}
+ function atom(){
+ if(take('{')){let v=seq('}');need('}');return v}
+ if(!take(bs)){if('^_&'.includes(str[i]))error('Неожиданный знак '+str[i]);let ch=String.fromCodePoint(str.codePointAt(i));i+=ch.length;return [ch]}
+ if(i>=str.length)error('Не закончена команда')
+ let cmd=str.slice(i).match(/^[a-zA-Z]+/)?.[0]||str[i];i+=cmd.length
+ if(symbols.has(cmd)&&cmd!=='lvert')return [symbols.get(cmd)]
+ if('{}$#%&_'.includes(cmd))return [cmd]
+ if([',',';',':',' '].includes(cmd))return [' ']
+ if(cmd==='!')return []
+ if(cmd==='mathbb'){let v=arg().join('');let ch=symbols.get('mathbb{'+v+'}');if(!ch)error('Неизвестное множество '+v);return [ch]}
+ if(cmd==='text'){skip();need('{');let j=str.indexOf('}',i);if(j<0)error('Нужна закрывающая скобка');let value=str.slice(i,j);i=j+1;return [{t:'text',value,args:[]}]}
+ if(cmd==='binom')return [block('binom',[arg(),arg()])]
+ if(cmd==='bar')cmd='overline'
+ if(Object.hasOwn(accents,cmd))return [block(cmd,[arg()])]
+ if(['langle','lVert','lvert','Vert','|'].includes(cmd)){let end=bs+({langle:'rangle',lVert:'rVert',lvert:'rvert'}[cmd]||cmd),t=cmd==='langle'?'inner':cmd==='lvert'?'abs':'norm',v=seq(end);need(end);return [block(t,[v])]}
+ if(['frac','dfrac','tfrac'].includes(cmd))return [block('frac',[arg(),arg()])]
+ if(cmd==='sqrt'){skip();if(take('[')){let degree=seq(']');need(']');return [block('root',[degree,arg()])]}return [block('root',[[],arg()])]}
+ if(Object.hasOwn(big,cmd))return [block(cmd,[[],[]])]
+ if(cmd==='log'||cmd==='lim'){skip();take('\\limits');skip();return [block(cmd,[take('_')?arg():[]])]}
+ if(['sin','cos','tan','cot','ln','exp','max','min','det','arctan','arcsin','arccos'].includes(cmd))return [{t:'fn',name:cmd,args:[]}]
+ if(['displaystyle','limits','textstyle'].includes(cmd))return []
+ if(cmd==='left'){
+ skip();let t=Object.keys(delimiters).find(t=>take(delimiters[t][0].trim())),closing=t?delimiters[t][1].trim():''
+ if(!t&&take('\\|')){t='norm';closing='\\|'}
+ if(!t&&take('\\Vert')){t='norm';closing='\\Vert'}
+ if(!t)error('Неизвестные скобки')
+ let v=seq('\\right');need('\\right');skip();need(closing)
+ return [block(t,[v])]
+ }
+ if(cmd==='begin'){
+ skip();let name=str.slice(i).match(/^\{([pbv]?matrix|cases)\}/);if(!name)error('Поддерживаются matrix, pmatrix, bmatrix, vmatrix и cases')
+ i+=name[0].length;let end='\\end{'+name[1]+'}',args=[],cols=0,n=0
+ for(;;){args.push(seq(end,true));n++;if(take('&'))continue
+ if(!cols)cols=n;if(n!==cols)error('В строках матрицы разное число ячеек');n=0
+ if(take(end))break;need('\\\\');skip();if(take(end))break}
+ return [block(name[1],args,cols)]
+ }
+ error('Нет поддержки команды '+bs+cmd)
+ }
+ function seq(end='',matrix=false){
+ let v=[]
+ for(;;){skip();if(i>=str.length||(end&&str.startsWith(end,i))||(matrix&&(str[i]==='&'||str.startsWith('\\\\',i))))break
+ if(str[i]==='^'||str[i]==='_'){
+ let j=str[i++]==='^'?1:0,base=v.pop(),exp=arg()
+ if(base&&big[base.t]){base.args[j]=exp;v.push(base)}
+ else if((j&&base?.t==='sub')||(!j&&base?.t==='sup'))v.push(block('both',j?[...base.args,exp]:[base.args[0],exp,base.args[1]]))
+ else v.push(block(j?'sup':'sub',[base?.t==='group'?base.body:base===undefined?[]:[base],exp]))
+ }else if(str[i]==='{'){let body=arg();skip();if(str[i]==='^'||str[i]==='_')v.push({t:'group',body});else v.push(...body)}
+ else v.push(...arg())
+ }
+ let out=[],opens=[]
+ for(let item of v){
+  if(item==='('||item==='[')opens.push(out.length)
+  if((item===')'||item===']')&&opens.length){
+   let start=opens.pop(),opening=out[start]
+   if((opening==='('&&item===')')||(opening==='['&&item===']')){
+    let content=out.splice(start+1);out[start]=block(opening==='('?'par':'square',[content]);continue
+   }
+  }
+  out.push(item)
+ }
+ return out
+ }
+ return seq()
+}
+function detectSource(text,plainPaste=false){
+ if(!text.trim())return text.split('')
+ const command=/\\[A-Za-z]+/
+ const formula=/[_^=+*/<>∑∫√≤≥∞→∈≠]|[A-Za-z0-9)]\s*-\s*[\dA-Za-z(]/
+ function looksMath(t){
+  if(!t.trim())return false
+  if(/[\u0400-\u04ff]/.test(t))return false
+  if(command.test(t))return true
+  if(plainPaste)return false
+  if(/\b[A-Za-z]{3,}\b/.test(t)&&!formula.test(t))return false
+  return formula.test(t)||/^(?:[A-Za-zα-ωΑ-Ω]|\d+(?:[.,]\d+)?)$/.test(t.trim())
+ }
+ if(/^\s*\\begin\{(?:[pbv]?matrix|cases)\}/.test(text)||(!text.includes('\n')&&looksMath(text)&&!/(?:^|\s)[a-zA-Z]{3,}\s/.test(text)))return [parseMath(text)]
+ if(!command.test(text)&&plainPaste)return text.split('')
+ let result=[]
+ for(let line of text.split(/(\n)/)){
+  if(!line)continue
+  if(line==='\n'){result.push('\n');continue}
+  if(!command.test(line)&&(!looksMath(line)||/(?:^|\s)[a-zA-Z]{3,}\s/.test(line))){result.push(...line.split(''));continue}
+  let pieces=line.split(/([А-Яа-яЁёІіЇїЄє]+|(?<![\\A-Za-z{])[A-Za-z]{3,}(?![A-Za-z}]))/g)
+  for(let [j,piece] of pieces.entries()){
+   if(j%2||!looksMath(piece)){result.push(...piece.split(''));continue}
+   let [,prefix,expr,suffix]=piece.match(/^([\s:;,.!?]*)(.*?)([\s:;,.!?]*)$/)
+   if(!expr){result.push(...piece.split(''));continue}
+   result.push(...prefix.split(''),parseMath(expr),...suffix.split(''))
+  }
+ }
+ return result
+}
+function parseMessage(t,mode='auto'){
+ let parts=[],cursor=0,re=/\\\(|\\\[|\$\$|\$/g,match
+ while((match=re.exec(t))){
+ if(match.index&&t[match.index-1]===bs)continue
+ let open=match[0],end=open==='\\('?'\\)':open==='\\['?'\\]':open
+ let j=t.indexOf(end,re.lastIndex);while(j>=0&&t[j-1]===bs&&end[0]==='$')j=t.indexOf(end,j+1)
+ if(j<0)throw Error('Добавь закрывающий разделитель '+end)
+ parts.push(...t.slice(cursor,match.index).split(''),parseMath(t.slice(re.lastIndex,j)));cursor=re.lastIndex=j+end.length
+ }
+ if(!cursor)return mode==='math'?[parseMath(t)]:detectSource(t,mode==='paste')
+ return parts.concat(t.slice(cursor).split(''))
+}
+const tex=$('tex')
+let dirty=false
+function sync(){queueDraft();lock(false);tex.value=output(doc);$('copy').disabled=!tex.value.trim();dirty=false;$('error').textContent='';$('discard').disabled=true}
+function pending(){queueDraft();lock(true);$('copy').disabled=!tex.value.trim();dirty=true;$('discard').disabled=false;$('error').textContent='Примени или отмени правки, чтобы вернуться к верхнему полю.'}
+tex.oninput=()=>{pending();flushDraft()}
+$('discard').onclick=()=>{sync();flushDraft()}
+function applySource(){
+ try{
+ if(!dirty&&tex.value===output(doc)){f.focus();return true}
+ let items=parseMessage(tex.value)
+ dirty=false;lock(false);edit(()=>{doc=items;active=-1;a=root=[];p=0;pos=doc.length});$('status').textContent='Применено';return true
+ }catch(e){$('error').textContent=e.message;tex.focus();return false}
+}
+$('apply').onclick=applySource
+let mark=null,drag=null,clip=null
+function rangeMath(){return mark&&mark.s===a&&mark.p!==p?[Math.min(mark.p,p),Math.max(mark.p,p)]:null}
+function dropMath(){let r=rangeMath();if(r){a.splice(r[0],r[1]-r[0]);p=r[0]}mark=null}
+function paint(){
+ f.querySelectorAll('.chosen').forEach(z=>z.classList.remove('chosen'))
+ let r=rangeMath();if(!r)return
+ let node=f.querySelector('.active [data-s="'+slots.indexOf(a)+'"]')
+ for(let z of node?.children||[]){let j=+z.getAttribute('data-i');if(z.hasAttribute('data-i')&&j>=r[0]&&j<r[1])z.classList.add('chosen')}
+}
+function selectWhole(){a=root;p=root.length;mark={s:a,p:0};draw()}
+function keyboardSelect(k){
+ let d=k==='ArrowLeft'?-1:1
+ if(!mark)mark={s:a,p}
+ if(k==='Home'||k==='End')p=k==='Home'?0:a.length
+ else if(p+d>=0&&p+d<=a.length)p+=d
+ else if(parents.has(a)){let u=parents.get(a);a=u.s;p=u.i+Number(d>0);mark={s:a,p:u.i+Number(d<0)}}
+ draw()
+}
+document.addEventListener('mousemove',e=>{
+ if(!drag||!(e.buttons&1)||active<0)return
+ if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<3)return
+ let s=drag.s,anchor=drag.p,eq=f.querySelector('.active')
+ function elem(){return eq.querySelector('[data-s="'+slots.indexOf(s)+'"]')}
+ let box=elem().getBoundingClientRect()
+ while(parents.has(s)&&(e.clientX<box.left-5||e.clientX>box.right+5||e.clientY<box.top-7||e.clientY>box.bottom+7)){
+ let u=parents.get(s);s=u.s;anchor=u.i+Number(e.clientX<drag.x);box=elem().getBoundingClientRect()
+ }
+ a=s;mark={s,p:anchor};p=0
+ for(let el of elem().children){if(!el.hasAttribute('data-i'))continue;let r=el.getBoundingClientRect();if(e.clientX>r.left+r.width/2)p++}
+ p=Math.min(a.length,p);paint()
+})
+document.addEventListener('mouseup',()=>{if(drag&&mark)draw();drag=null})
+f.oncopy=f.oncut=e=>{
+ let list,r=rangeMath(),[x,y]=selection()
+ if(active>=0){if(!root.length)return;list=[r?a.slice(...r):root]}
+ else{if(x===y)return;list=doc.slice(x,y)}
+ e.preventDefault()
+ let text=output(list);clip={text,list:structuredClone(list)}
+ e.clipboardData.setData('text/plain',text)
+ e.clipboardData.setData('application/x-formula-editor','fragment')
+ if(e.type==='cut')edit(()=>{if(active<0)replace(x,y,'');else if(r)dropMath();else{root=a=[];doc[active]=root;p=0;mark=null}})
+ $('status').textContent=e.type==='cut'?'Вырезано':'Скопировано'
+}
+f.onpaste=e=>{
+ e.preventDefault();let t=e.clipboardData.getData('text/plain').replace(/\r\n?/g,'\n');if(!t)return
+ let items
+ if(clip&&clip.text===t&&e.clipboardData.getData('application/x-formula-editor'))items=structuredClone(clip.list)
+ else try{items=parseMessage(t,active>=0?'math':'paste')}
+ catch(err){if(active>=0){$('status').textContent='Проверь код в панели LaTeX';return}items=t.split('')}
+ if(active>=0){let v=items.flatMap(n=>Array.isArray(n)?n:[n==='\n'?' ':n]);edit(()=>{dropMath();a.splice(p,0,...v);p+=v.length})}
+ else{let [x,y]=selection();edit(()=>{doc=doc.slice(0,x).concat(items,doc.slice(y));pos=x+items.length})}
+}
+
+const size=$('size')
+const heightKey='formula.fieldHeight.v1'
+let sizing=null
+try{
+ const storedHeight=Number(localStorage.getItem(heightKey))
+ if(Number.isFinite(storedHeight)&&storedHeight>=96)f.style.height=storedHeight+'px'
+}catch{}
+function rememberHeight(){
+ if(!sizing)return
+ try{localStorage.setItem(heightKey,String(f.offsetHeight))}catch{}
+}
+window.addEventListener('pagehide',rememberHeight)
+size.onpointerdown=e=>{e.preventDefault();size.setPointerCapture(e.pointerId);sizing={y:e.clientY,h:f.offsetHeight}}
+size.onpointermove=e=>{if(!sizing)return;let {y,h}=sizing;f.style.height=Math.max(96,h+e.clientY-y)+'px'}
+size.onlostpointercapture=()=>{rememberHeight();sizing=null}
+size.ondblclick=()=>{sizing=null;f.style.height='';try{localStorage.removeItem(heightKey)}catch{}}
+function lock(on){document.body.classList.toggle('dirty',on);for(let z of [f,$('saved'),$('recent'),$('forms'),$('keys'),$('undo'),$('redo'),$('clear')])z.inert=on;if(on)$('source').open=true}
+$('source').ontoggle=()=>{if(dirty&&!$('source').open)$('source').open=true}
+function output(list){return list.map(n=>typeof n==='string'?n:!n.length?'':list.length===1?latex(n).trim():'\\('+latex(n).trim()+'\\)').join('')}
+function radicals(container=f){
+ for(let eq of container.querySelectorAll('.eq')){
+  eq.querySelector('svg')?.remove()
+  let roots=eq.querySelectorAll('.radical');if(!roots.length)continue
+  let svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),box=eq.getBoundingClientRect()
+  svg.setAttribute('aria-hidden','true');svg.setAttribute('width','1');svg.setAttribute('height','1')
+  for(let z of roots){
+   let b=z.getBoundingClientRect(),v=z.firstElementChild.getBoundingClientRect()
+   let em=parseFloat(getComputedStyle(z).fontSize),w=Math.min(v.left-b.left,em*.68)
+   let x=v.left-box.left+eq.scrollLeft,y=v.top-box.top+eq.scrollTop-em*.21,h=v.height+em*.31
+   let path=document.createElementNS(svg.namespaceURI,'path')
+   let left=x-w,base=y+h,hook=y+h*.51
+   path.setAttribute('d','M '+left+' '+(hook+em*.055)+' L '+(left+w*.22)+' '+hook+' L '+(left+w*.47)+' '+(base-em*.08)+' L '+(x-em*.025)+' '+y+' H '+(x+v.width))
+   path.setAttribute('stroke','#20304b');path.setAttribute('stroke-width',Math.max(.8,em*.056));path.setAttribute('stroke-linejoin','miter');path.setAttribute('fill','none');svg.append(path)
+  }
+  eq.append(svg)
+ }
+}
+window.addEventListener('resize',()=>{radicals();if(shelf.open)radicals($('entries'))})
+document.fonts.ready.then(()=>radicals())
+
+let verticalGoal=null
+function focusFormula(i,end=false){
+ mark=null;active=pos=i;root=a=doc[i];p=end?a.length:0;draw()
+}
+function horizontal(d,skip){
+ if(active>=0){
+  if(!skip)return false
+  leave('',d<0);return true
+ }
+ const [x,y]=selection()
+ if(x!==y)return false
+ const j=x-(d<0?1:0)
+ if(!Array.isArray(doc[j]))return false
+ if(skip){pos=x+d;caret(pos);revealText()}else focusFormula(j,d<0)
+ return true
+}
+function revealText(){
+ let range=getSelection().getRangeAt(0),r=range.getBoundingClientRect(),box=f.getBoundingClientRect()
+ if(!r.height){
+  let n=f.childNodes[range.startOffset]||f.lastChild
+  if(range.startContainer===f&&n?.nodeType===1)r=n.getBoundingClientRect()
+ }
+ if(r.height){
+  if(r.bottom>box.bottom-6)f.scrollTop+=r.bottom-box.bottom+10
+  else if(r.top<box.top+6)f.scrollTop+=r.top-box.top-10
+ }else if(pos===doc.length)f.scrollTop=f.scrollHeight
+}
+function innerVertical(d){
+ let s=a
+ while(parents.has(s)){
+  const {n,j,s:up}=parents.get(s)
+  let next
+  if(n.t==='both')next=d>0?[1,-1,0][j]:[2,0,-1][j]
+  else if(n.t==='root')next=j+d
+  else next=j+d*n.c*(big[n.t]||n.t==='sup'?-1:1)
+  if(n.args[next]){mark=null;a=n.args[next];p=Math.min(p,a.length);draw();return true}
+  s=up
+ }
+ return false
+}
+function lineMap(){
+ const lines=[],range=document.createRange()
+ let cursor=0,newLine=true,line=null
+ function add(r,start,end,eq=null){
+  if(!r||!r.height)return
+  const mid=r.top+r.height/2
+  if(newLine||!line||mid>=line.bottom-0.5||mid<line.top-0.5){
+   line={top:r.top,bottom:r.bottom,points:[],math:[]};lines.push(line);newLine=false
+  }
+  if(eq)line.math.push({eq,start,r})
+  line.points.push({x:r.left,i:start})
+  if(end!==start)line.points.push({x:r.right,i:end})
+ }
+ for(let n of f.childNodes){
+  if(n.nodeType===3){
+   let str=n.data
+   for(let i=0;i<str.length;){
+    let width=str.codePointAt(i)>65535?2:1
+    range.setStart(n,i);range.setEnd(n,i+width)
+    const r=range.getClientRects()[0]
+    if(str[i]==='\n'){add(r,cursor,cursor);newLine=true}
+    else add(r,cursor,cursor+width)
+    i+=width;cursor+=width
+   }
+  }else if(n.matches('.eq')){add(n.getBoundingClientRect(),cursor,cursor+1,n);cursor++}
+  else if(newLine)add(n.getBoundingClientRect(),cursor,cursor)
+ }
+ return lines
+}
+function vertical(d){
+ if(active>=0&&innerVertical(d))return
+ const lines=lineMap(),sel=getSelection(),at=active>=0?active:selection()[0]
+ let cur=active>=0?f.querySelector('.caret')?.getBoundingClientRect():sel.getRangeAt(0).getBoundingClientRect()
+ let line=active>=0?lines.findIndex(l=>l.math.some(e=>e.start===active)):-1
+ if(line<0&&cur?.height)line=lines.findIndex(l=>cur.top+cur.height/2>=l.top-1&&cur.top+cur.height/2<l.bottom+1)
+ if(line<0)line=lines.findIndex(l=>l.points.some(pt=>pt.i===at))
+ if(line<0||!lines[line+d])return
+ const fallback=lines[line].points.find(pt=>pt.i===at)||lines[line].points[0]
+ verticalGoal??=cur?.height?cur.left:fallback.x
+ const x=verticalGoal,target=lines[line+d]
+ const formula=target.math.find(e=>x>=e.r.left&&x<=e.r.right)
+ const nearest=target.points.reduce((b,q)=>Math.abs(q.x-x)<Math.abs(b.x-x)?q:b)
+ let targetPos=formula?.start??nearest.i,inside=0
+ if(formula){
+  let rowEl=formula.eq.querySelector('math > mrow')
+  for(let el of rowEl.children){
+   if(!el.hasAttribute('data-i'))continue
+   let r=el.getBoundingClientRect()
+   if(x>=r.left+r.width/2)inside++
+  }
+ }
+ if(active>=0&&!root.length){
+  save();doc.splice(active,1);if(targetPos>active)targetPos--
+ }
+ mark=null;pos=targetPos
+ if(formula){active=pos;root=a=doc[pos];p=Math.min(inside,a.length)}
+ else{active=-1;root=a=[];p=0}
+ draw()
+}
+f.addEventListener('pointerdown',()=>{verticalGoal=null})
+function structureFocus(){
+ let cursor=f.querySelector('.caret')
+ if(!cursor)return
+ let group=cursor.closest('[data-structure]')
+ if(group){
+  group.classList.add('currentGroup')
+  cursor.closest('[data-s]')?.classList.add('currentSlot')
+ }
+}
+function removeContext(){
+ f.querySelectorAll('.currentGroup,.currentSlot').forEach(el=>el.classList.remove('currentGroup','currentSlot'))
+}
+
+function draw(){
+ markPair();index();let nodes=[],buf=''
+ function flush(){if(buf){nodes.push(document.createTextNode(buf));buf=''}}
+ doc.forEach((item,i)=>{if(typeof item==='string'){buf+=item;return}flush();let z=document.createElement('span');z.className='eq'+(i===active?' active':'');z.dataset.id=i;z.contentEditable='false';let math=m('math',row(item));math.setAttribute('displaystyle','true');z.append(math);nodes.push(z)})
+ flush();nodes.push(document.createElement('br'));f.replaceChildren(...nodes);radicals()
+ f.classList.toggle('empty',!doc.length);f.classList.toggle('math',active>=0)
+ $('mode').title=active<0?'Ctrl + M':'Esc';$('mode').textContent=active<0?'+ Формула':'К тексту →'
+ sync();paint();structureFocus();$('status').textContent='';$('copy').disabled=!$('tex').value.trim();$('undo').disabled=!back.length;$('redo').disabled=!ahead.length;
+ f.focus({preventScroll:true});caret(pos)
+ let c=f.querySelector('.caret');if(c)c.scrollIntoView({block:'nearest',inline:'nearest'})
+ else revealText()
+}
+f.onmousedown=e=>{mark=null;drag=null;
+ let eq=e.target.closest('.eq')
+ if(eq&&active>=0&&active!==+eq.dataset.id&&!root.length){let j=+eq.dataset.id;doc.splice(active,1);eq.dataset.id=j-Number(active<j)}
+ if(!eq){if(active>=0&&root.length){removeContext();queueDraft();f.querySelectorAll('.match').forEach(z=>z.classList.remove('match'));f.querySelector('.active')?.classList.remove('active');f.querySelector('.caret')?.remove();for(let z of f.querySelectorAll('mroot'))if(z.degreeRef&&!z.degreeRef.length){let q=m('msqrt',z.firstElementChild);q.classList.add('radical');q.degreeRef=z.degreeRef;q.setAttribute('data-structure','root');q.setAttribute('data-i',z.getAttribute('data-i'));z.replaceWith(q)}radicals();active=-1;root=a=[];p=0;f.classList.remove('math');$('mode').title='Ctrl + M';$('mode').textContent='+ Формула'}else if(active>=0)leave();return}
+ e.preventDefault();active=pos=+eq.dataset.id;root=doc[active];index()
+ let hit=e.target.closest('.radical');if(hit?.degreeRef&&e.clientX<hit.firstElementChild.getBoundingClientRect().left&&!hit.children[1]?.contains(e.target)){a=hit.degreeRef;p=a.length;draw();return}
+ let z=e.target.closest('[data-i]'),s=e.target.closest('[data-s]')
+ a=s?.slotRef||root
+ p=a.length;if(z&&z.parentNode===s&&a.length){let r=z.getBoundingClientRect();p=+z.getAttribute('data-i')+Number(e.clientX>r.left+r.width/2)}drag={s:a,p,x:e.clientX,y:e.clientY};draw()
+}
+function step(d){let i=all.findIndex(([s,j])=>s===a&&p===j);if(!all[i+d])return leave('',d<0);[a,p]=all[i+d];draw()}
+function tab(d){let i=slots.indexOf(a),up=parents.get(a);if(up&&((d>0&&up.j===up.n.args.length-1)||(d<0&&!up.j))){a=up.s;p=up.i+Number(d>0)}else if(up){a=up.n.args[up.j+d];p=a.length}else if(!up&&p===a.length&&d>0)return;else if(slots[i+d]){a=slots[i+d];p=0}else p=d>0?a.length:0;draw()}
+function erase(){if(rangeMath())return edit(dropMath);if(p)edit(()=>a.splice(--p,1));else if(parents.has(a)){let {s,i,n}=parents.get(a);if(n.args.every(v=>!v.length))edit(()=>{a=s;p=i;s.splice(i,1)});else step(-1)}}
+
+const shelf=$('store'),prefs=$('appearance'),defaults={Text:16,Math:20,Line:1.75,dark:false}
+const localKey='formula.editor.v1.'
+const volatileData=new Map()
+function readLocal(key,empty){
+ if(volatileData.has(key))return volatileData.get(key)
+ try{let raw=localStorage.getItem(localKey+key);return raw?JSON.parse(raw):empty}catch{return empty}
+}
+function writeLocal(key,value){
+ try{localStorage.setItem(localKey+key,JSON.stringify(value));volatileData.delete(key);return true}
+ catch{volatileData.set(key,value);return false}
+}
+const storageWarning='Не удалось сохранить в браузере. Изменения доступны до закрытия страницы.'
+let stylePrefs={...defaults,...readLocal('settings',{})}
+function applyPrefs(save=true){
+ let html=document.documentElement
+ html.classList.toggle('dark',!!stylePrefs.dark)
+ $('theme').title=stylePrefs.dark?'Включить светлую тему':'Включить тёмную тему'
+ $('theme').setAttribute('aria-label',$('theme').title)
+ for(let id of ['day','night']){
+  let chosen=id==='night'?stylePrefs.dark:!stylePrefs.dark
+  $(id).classList.toggle('primary',chosen);$(id).setAttribute('aria-pressed',String(chosen))
+ }
+ for(let name of ['Text','Math','Line']){
+  let input=$('font'+name);input.value=stylePrefs[name];let n=input.valueAsNumber
+  $('value'+name).textContent=n.toLocaleString('ru-RU')+(name==='Line'?'':' px')
+  html.style.setProperty(name==='Line'?'--leading':'--'+name.toLowerCase(),n+(name==='Line'?'':'px'))
+ }
+ if(save&&!writeLocal('settings',stylePrefs))$('status').textContent=storageWarning
+}
+for(let name of ['Text','Math','Line'])$('font'+name).oninput=e=>{stylePrefs[name]=e.target.valueAsNumber;applyPrefs();radicals()}
+$('resetStyle').onclick=()=>{stylePrefs={...defaults};applyPrefs();radicals()}
+$('theme').onclick=()=>{stylePrefs.dark=!stylePrefs.dark;applyPrefs()}
+$('day').onclick=()=>{stylePrefs.dark=false;applyPrefs()}
+$('night').onclick=()=>{stylePrefs.dark=true;applyPrefs()}
+$('prefs').onclick=()=>prefs.showModal()
+for(let d of [prefs,shelf]){
+ for(let close of d.querySelectorAll('.close'))close.onclick=()=>d.close()
+ d.onclick=e=>{if(e.target!==d)return;let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}
+}
+applyPrefs(false)
+function getRows(key){
+ let data=readLocal(key,[])
+ return Array.isArray(data)?data.filter(r=>r&&Array.isArray(r.items)):[]
+}
+function newRow(items,name=''){return {id:crypto.randomUUID(),time:Date.now(),name,items:structuredClone(items)}}
+function record(items){
+ let rows=getRows('history')
+ rows.unshift(newRow(items))
+ return writeLocal('history',rows.slice(0,30))
+}
+function snapshot(){
+ if(!dirty)return structuredClone(doc).filter(x=>typeof x==='string'||x.length)
+ try{return parseMessage(tex.value)}catch{return tex.value.split('')}
+}
+let shelfKey='',anchorPos=null,optionsForSave=[]
+function openShelf(key){
+ shelfKey=key
+ let isTpl=key==='templates'
+ anchorPos=selection()
+ $('storeTitle').textContent=isTpl?'Шаблоны':'История сообщений'
+ $('saveArea').hidden=!isTpl;$('histArea').hidden=isTpl
+ $('titleInput').value='';$('notice').textContent=''
+ optionsForSave=[];$('scope').replaceChildren()
+ function offer(label,items){
+  if(!output(items).trim())return
+  $('scope').add(new Option(label,String(optionsForSave.length)))
+  optionsForSave.push(structuredClone(items))
+ }
+ if(isTpl){
+  let [x,y]=anchorPos,r=rangeMath()
+  if(active>=0&&r)offer('Выделение',[a.slice(...r)])
+  if(active<0&&x!==y)offer('Выделение',doc.slice(x,y))
+  if(active>=0&&doc.length>1)offer('Текущая формула',[root])
+  offer('Всё сообщение',snapshot())
+  if(!optionsForSave.length)$('scope').add(new Option('Поле пусто',''))
+  for(let id of ['makeTemplate','titleInput','scope'])$(id).disabled=!optionsForSave.length
+ }
+ shelf.showModal();listShelf();$('entries').scrollTop=0
+}
+$('saved').onclick=()=>openShelf('templates')
+$('recent').onclick=()=>openShelf('history')
+function writeShelf(rows,msg){
+ $('notice').textContent=writeLocal(shelfKey,rows)?msg:storageWarning
+ listShelf()
+}
+$('saveForm').onsubmit=e=>{
+ e.preventDefault()
+ let items=optionsForSave[+$('scope').value]
+ if(!items)return
+ let rows=getRows('templates'),name=$('titleInput').value.trim()||'Шаблон '+(rows.length+1)
+ rows.unshift(newRow(items,name));$('titleInput').value=''
+ writeShelf(rows,'Шаблон сохранён');$('entries').scrollTop=0
+}
+function useRow(entry,replaceAll){
+ let list=structuredClone(entry.items),[x,y]=anchorPos
+ shelf.close();f.focus({preventScroll:true})
+ if(active<0)pos=x
+ edit(()=>{
+  if(replaceAll){doc=list;pos=doc.length;active=-1;root=a=[];p=0;return}
+  if(active>=0&&list.length===1&&Array.isArray(list[0])){
+   dropMath();let part=list[0];a.splice(p,0,...part);p+=part.length;return
+  }
+  if(active>=0){
+   x=active+Number(root.length>0);y=active+1;active=-1;root=a=[];p=0
+  }
+  doc=doc.slice(0,x).concat(list,doc.slice(y));pos=x+list.length
+ })
+}
+function element(tag,css,text){
+ let el=document.createElement(tag);if(css)el.className=css;if(text!=null)el.textContent=text;return el
+}
+function renderSnippet(container,list){
+ let text=''
+ function flush(){if(text){container.append(text);text=''}}
+ for(let item of list){
+  if(typeof item==='string'){text+=item;continue}
+  flush()
+  let span=element('span','eq'),math=m('math',row(item))
+  math.setAttribute('displaystyle','true');span.append(math);container.append(span)
+ }
+ flush()
+}
+function listShelf(){
+ let rows=getRows(shelfKey),tpl=shelfKey==='templates',entries=$('entries')
+ entries.replaceChildren()
+ $('histCount').textContent=rows.length+' из 30 · После «Копировать всё»'
+ $('clearHistory').disabled=!rows.length
+ if(!rows.length){
+  entries.append(element('p','emptyList',tpl?'Пока нет шаблонов. Набери сообщение или выдели фрагмент в редакторе, затем открой «Шаблоны» и нажми «Сохранить».':'Здесь появятся последние 30 сообщений, скопированных кнопкой «Копировать всё» или через Ctrl + Enter.'))
+  return
+ }
+ for(let entry of rows){
+  let card=element('div','item'),top=element('div','entryTop'),preview=element('div','preview'),foot=element('div','entryActions')
+  if(tpl)top.append(element('span','',entry.name))
+  else top.append(element('span','stamp',new Date(entry.time).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})))
+  try{renderSnippet(preview,entry.items)}catch{continue}
+  function action(label,fn,css=''){let b=element('button',css,label);b.onclick=fn;foot.append(b)}
+  action('Вставить',()=>useRow(entry,false),'primary')
+  action('Открыть',()=>useRow(entry,true))
+  foot.append(element('i'))
+  action('Удалить',()=>{if(confirm(tpl?'Удалить этот шаблон?':'Удалить это сообщение из истории?'))writeShelf(getRows(shelfKey).filter(r=>r.id!==entry.id),'Запись удалена')},'danger')
+  card.append(top,preview,foot);entries.append(card)
+ }
+ radicals(entries)
+}
+$('clearHistory').onclick=()=>{if(confirm('Удалить все сообщения из истории? Шаблоны сохранятся.'))writeShelf([],'История очищена')}
+async function copy(){
+ let target=document.activeElement,out=$('tex'),value=out.value
+ if(!value.trim())return
+ let items=snapshot()
+ try{await navigator.clipboard.writeText(value)}
+ catch{
+  let area=element('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select()
+  let ok=false;try{ok=document.execCommand('copy')}catch{}finally{area.remove()}
+  if(!ok){$('source').open=true;out.select();$('status').textContent='Нажми Ctrl + C';return}
+ }
+ if(!shelf.open&&!prefs.open)target.focus({preventScroll:true})
+ $('status').textContent=record(items)?'Скопировано ✓':storageWarning
+}
+
+
+function remove(d){let [x,y]=selection();if(x===y){if(d<0)x=Math.max(0,x-1);else y=Math.min(doc.length,y+1);if(/[\uDC00-\uDFFF]/.test(doc[x])&&x>0)x--;if(/[\uD800-\uDBFF]/.test(doc[y-1])&&y<doc.length)y++}if(x!==y)edit(()=>replace(x,y,''))}
+$('undo').onclick=()=>restore(back,ahead);$('redo').onclick=()=>restore(ahead,back)
+$('clear').onclick=()=>edit(()=>{doc=[];pos=p=0;root=a=[];active=-1})
+$('copy').onclick=copy
+f.onbeforeinput=e=>{e.preventDefault();let t=e.inputType;if(t==='insertText'&&e.data){if(active<0)textEntry(e.data);else type(e.data)}else if(t.startsWith('delete')){if(active>=0)erase();else remove(t.endsWith('Backward')?-1:1)}}
+f.ondrop=e=>e.preventDefault()
+const guide=$('guide'),pages=$('pages')
+for(let page of pages.children){
+ const tab=document.createElement('button')
+ tab.textContent=page.dataset.title
+ tab.setAttribute('aria-pressed',String(!page.hidden))
+ tab.onclick=()=>{for(let panel of pages.children)panel.hidden=panel!==page
+ for(let button of guide.querySelectorAll('nav button'))button.setAttribute('aria-pressed',String(button===tab))
+ pages.scrollTop=0}
+ guide.querySelector('nav').append(tab)
+}
+$('showGuide').onclick=()=>guide.showModal()
+$('closeGuide').onclick=()=>guide.close()
+guide.onclick=e=>{if(e.target===guide){let r=guide.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)guide.close()}}
+
+let booting=true,saveTimer=0,needsDraft=false,previousDraft=''
+function queueDraft(){
+ if(booting)return
+ needsDraft=true
+ clearTimeout(saveTimer)
+ if(doc.length<4000)queueMicrotask(flushDraft)
+ else saveTimer=setTimeout(flushDraft,180)
+}
+function draftContents(){
+ const indexInText=active<0?selection()[0]:active
+ if(!doc.length&&!dirty)return ''
+ return JSON.stringify({doc,pos:indexInText,active,slot:slots.indexOf(a),p,
+  source:dirty?tex.value:null,sourcePos:dirty?tex.selectionStart:null})
+}
+function flushDraft(){
+ clearTimeout(saveTimer)
+ if(!needsDraft||booting)return
+ needsDraft=false
+ const data=draftContents()
+ if(previousDraft===data)return
+ try{
+  if(data)localStorage.setItem(localKey+'draft',data)
+  else localStorage.removeItem(localKey+'draft')
+  previousDraft=data
+ }catch{
+  needsDraft=true
+  $('status').textContent='Черновик не сохранён. Проверь доступ к хранилищу браузера.'
+ }
+}
+function bootDraft(){
+ let saved=null,warning=''
+ try{
+  const data=localStorage.getItem(localKey+'draft')
+  if(data){
+   saved=JSON.parse(data)
+   if(!Array.isArray(saved.doc))throw Error()
+   doc=saved.doc
+   pos=Math.min(doc.length,Math.max(0,saved.pos||0))
+   active=Array.isArray(doc[saved.active])?saved.active:-1
+   root=active<0?[]:doc[active];index()
+   a=slots[saved.slot]||root;p=Math.min(a.length,Math.max(0,saved.p||0))
+  }
+  draw()
+  if(typeof saved?.source==='string'){
+   tex.value=saved.source;pending();tex.focus()
+   tex.setSelectionRange(saved.sourcePos,saved.sourcePos)
+  }
+ }catch{
+  doc=[];pos=p=0;active=-1;root=a=[];draw()
+  warning='Не удалось загрузить локальный черновик'
+ }
+ previousDraft=draftContents();booting=false
+ if(warning)$('status').textContent=warning
+}
+window.addEventListener('pagehide',flushDraft)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushDraft()})
+document.addEventListener('selectionchange',()=>{
+ if(document.activeElement===f&&active<0&&f.contains(getSelection().focusNode)){
+  pos=selection()[0];queueDraft()
+ }else if(document.activeElement===tex&&dirty)queueDraft()
+})
+
+document.onkeydown=e=>{
+ if(D.open||guide.open||shelf.open||prefs.open)return;let k=e.key;if(e.target===tex){if(e.ctrlKey&&k==='Enter'){e.preventDefault();applySource()}return}
+ if(e.ctrlKey&&k==='Enter'){e.preventDefault();dismiss();copy();return}
+ if(e.target!==f||e.altKey||e.isComposing)return
+ if(!['ArrowUp','ArrowDown'].includes(k))verticalGoal=null
+ if(!e.shiftKey&&command===null){
+  if((k==='ArrowLeft'||k==='ArrowRight')&&horizontal(k==='ArrowLeft'?-1:1,e.ctrlKey)){e.preventDefault();return}
+  if(!e.ctrlKey&&(k==='ArrowUp'||k==='ArrowDown')){e.preventDefault();vertical(k==='ArrowUp'?-1:1);return}
+ }
+ if(e.ctrlKey){dismiss();let action={KeyZ:e.shiftKey?$('redo').onclick:$('undo').onclick,KeyY:$('redo').onclick,KeyM:()=>{if(active<0)$('mode').onclick()}}[e.code];if(action){e.preventDefault();action()}else if(e.code==='KeyA'&&active>=0){e.preventDefault();selectWhole()};return}
+ if(active>=0||command!==null)k=physical(e)
+ if(commandKey(k)){e.preventDefault();return}
+ if(k.length===1&&pairKey(k)){e.preventDefault();return}
+ if(k==='Enter'){
+  e.preventDefault()
+  if(active<0)insert('\n')
+  else edit(()=>{
+   let next=active+Number(root.length>0)
+   if(!root.length)doc.splice(active,1)
+   root=a=[];p=0
+   doc.splice(next,0,'\n',root);active=pos=next+1
+  })
+  return
+ }
+ if(active<0){
+ if(k==='Backspace'||k==='Delete'){e.preventDefault();let [x,y]=selection();if(k==='Backspace'&&x===y&&['()','[]','{}','||'].includes(String(doc[x-1])+doc[x]))edit(()=>replace(x-1,x+1,''));else remove(k==='Backspace'?-1:1)}
+ else if(k==='^'||k==='_'){e.preventDefault();let [x,y]=selection();save();start();if(x===y&&x&&typeof doc[x-1]==='string'&&/[\p{L}\d]/u.test(doc[x-1])){root.push(doc[x-1]);doc.splice(--active,1);pos=active;p=1}enter(k==='^'?'sup':'sub',2,1,true);back.splice(-1,1);draw()}
+ return}
+ if(e.shiftKey&&['ArrowLeft','ArrowRight','Home','End'].includes(k)){e.preventDefault();keyboardSelect(k);return}
+if(rangeMath()&&['Delete','Backspace'].includes(k)){e.preventDefault();edit(dropMath);return}
+if(k.startsWith('Arrow')||['Tab','Home','End'].includes(k))mark=null
+if(k==='Escape'){e.preventDefault();leave();return}
+if(k===' '){e.preventDefault();type(' ');return}
+let action={ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),Tab:()=>tab(e.shiftKey?-1:1),Enter:()=>tab(1),Home:()=>{p=0;draw()},End:()=>{p=a.length;draw()},Backspace:erase,Delete:()=>{if(p<a.length)edit(()=>a.splice(p,1))},'/':()=>enter('frac',2,1,true),'^':()=>enter('sup',2,1,true),'_':()=>enter('sub',2,1,true)}[k];
+if(!action&&!e.ctrlKey&&k.length===1)action=()=>type(k);if(action){e.preventDefault();action()}}
+bootDraft()
+</script></html>
