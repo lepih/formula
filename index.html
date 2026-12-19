@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy"
   content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>Formula 1.0</title>
+<title>Formula 1.4</title>
 <style>
   * {
     box-sizing: border-box
@@ -18,7 +18,7 @@
   }
 
   main {
-    max-width: 910px;
+    max-width: 960px;
     margin: auto;
     padding: 14px 16px max(28px, env(safe-area-inset-bottom))
   }
@@ -295,18 +295,17 @@
     container-type: inline-size
   }
 
-  @container (width < 503px) {
-    #Операции button {
-      flex-basis: calc((100% - 11px)/12)
-    }
+  @container (width < 734px) {
+    #Операции button {flex-basis:calc((100% - 17px)/18)}
   }
-
+  @container (width < 503px) {
+    #Логика button {flex-basis:calc((100% - 11px)/12)}
+  }
   @container (width < 419px) {
-
-    #Множества button,
-    #Логика button {
-      flex-basis: calc((100% - 9px)/10)
-    }
+    #Множества button {flex-basis:calc((100% - 9px)/10)}
+  }
+  @container (width < 377px) {
+    #Операции button {flex-basis:calc((100% - 11px)/12)}
   }
 
   @container (max-width:384px) {
@@ -865,6 +864,9 @@
   }
 
   html {
+    color-scheme: only light;
+    --scroll-thumb: #aeb9ca;
+    scrollbar-color: var(--scroll-thumb) var(--canvas);
     --canvas: #f5f6fa;
     --paper: #fff;
     --ink: #222c42;
@@ -1164,6 +1166,8 @@
 
   html.dark {
     color-scheme: dark;
+    --scroll-thumb: var(--line);
+    scrollbar-color: auto;
     --canvas: #141821;
     --paper: #202633;
     --ink: #e6eaf3;
@@ -2156,7 +2160,7 @@
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    scrollbar-color: var(--line) transparent
+    scrollbar-color: var(--scroll-thumb) transparent
   }
 
   #dialog {
@@ -2999,36 +3003,79 @@
     gap: 8px;
     justify-content: flex-end
   }
-
   /* Keep the twelve basic tools in complete rows on smaller screens. */
   #basic:not([hidden]) {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
-
-  @media (max-width: 459px),
-  (min-width: 541px) and (max-width: 570px) {
-    #basic:not([hidden]) {
-      grid-template-columns: repeat(6, minmax(0, 1fr))
-    }
+  @media (max-width: 459px), (min-width: 541px) and (max-width: 570px) {
+    #basic:not([hidden]) { grid-template-columns: repeat(6, minmax(0, 1fr)) }
   }
-
   @media (max-width: 540px) and (pointer: coarse) {
-    #keys .strip button {
-      min-height: 34px
-    }
-
-    .fold {
-      min-height: 30px
-    }
-
-    #tex,
-    #editTitle,
-    #store input,
-    #store select {
-      font-size: 16px
-    }
+    #keys .strip button { min-height: 34px }
+    .fold { min-height: 30px }
+    #tex, #editTitle, #store input, #store select { font-size: 16px }
   }
+  #desktopPrefs[hidden]{display:none}
+  #desktopPrefs:not([hidden]){display:block;margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}
+  #desktopPrefs strong{font-size:14px}
+  body.compact #keys,body.compact main>header,body.compact #actions,
+  body.concentration #keys,body.concentration main>header,body.concentration #actions,
+  body.concentration #size,body.concentration:not(.dirty) article>aside{display:none!important}
+  body.compact main{padding:8px}
+  body.compact article{margin:0}
+  body.compact:not(.concentration) #field{height:calc(100dvh - 78px)!important}
+  body.compact #size{display:none}
+  body.concentration main{max-width:none;margin:0;padding:0}
+  body.concentration article{margin:0;border:0;border-radius:0;box-shadow:none;background:var(--paper);height:100dvh;display:flex;flex-direction:column}
+  body.concentration #field{flex:1;min-height:0;height:auto!important;padding:clamp(20px,6vh,80px) max(5vw,calc((100vw - 920px)/2))}
+  body.concentration.dirty aside{max-height:85dvh;overflow:auto}
+  .toolgroup[hidden],#foldAll[hidden]{display:none!important}
+  #customPanel button{flex:0 0 auto;min-width:32px;padding-inline:6px}
+  #customPanel button[data-tool=frac],.toolRow button[data-tool=frac]{font-style:italic}
+  #customPanel button:is([data-tool=system],[data-tool=matrix],[data-tool=cases]){flex-basis:78px}
+  #panelOptions{margin-top:16px;border-top:1px solid var(--rule);padding-top:14px}
+  #panelOptions strong{font-size:14px}
+  #visiblePanels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;margin-bottom:12px}
+  #visiblePanels label{display:flex;justify-content:flex-start;align-items:center;gap:8px}
+  #panelActions{display:flex;gap:8px;flex-wrap:wrap}
+  #panelActions button{flex:1 1 145px;white-space:normal;height:auto;min-height:32px;padding:6px}
+  #removeTools{color:#b33535}
+  .dark #removeTools{color:#ffaaa8}
+  #removeTools[hidden]{display:none}
+  #visiblePanels label{overflow-wrap:anywhere;min-width:0}
+  #visiblePanels input{flex-shrink:0}
+  .fold[aria-controls="customPanel"]{white-space:normal;overflow-wrap:anywhere;height:auto;min-height:26px;max-width:100%;min-width:0}
+  .fold[aria-controls="customPanel"]:before{flex:none}
+  #nameLine{display:flex;align-items:center;gap:10px;margin:12px var(--pad) 0;font-size:13px;flex-wrap:wrap}
+  #panelName{font:inherit;flex:1 1 130px;min-width:0;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:7px 10px}
+  #panelName:focus{outline:2px solid var(--ring)}
+  #nameCount{color:var(--muted);font-variant-numeric:tabular-nums}
+  #source footer{display:flex;align-items:center;justify-content:flex-end;gap:5px 8px;flex-wrap:wrap}
+  #source #error{flex:1 1 max-content;min-width:0;line-height:1.3}
+  #source #error:empty{display:none}
+  #source .codeActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-left:auto}
+  #panelsWarning{font-size:12px;color:var(--muted)}
+  #toolbox{width:min(640px,96vw);padding:0;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px}
+  #toolbox[open]{display:flex;flex-direction:column;max-height:94dvh}
+  #toolbox p{font-size:13px;color:var(--muted);line-height:1.45;margin:12px var(--pad)}
+  #pickedCount{font-weight:600;background:var(--tint);color:var(--blue);padding:3px 8px;border-radius:10px;font-size:12px}
+  #picked{margin:0 var(--pad) 12px;min-height:58px;max-height:24dvh;overflow:auto;flex:none;padding:10px;border:1px dashed var(--ring);background:var(--soft);border-radius:9px}
+  #picked:empty:before{content:'Перетащи кнопки в эту область';color:var(--muted);font-size:13px;margin:auto}
+  #picked.accepting{border-color:var(--blue);background:var(--tint)}
+  #toolCatalog{border-top:1px solid var(--rule);overflow:auto;overscroll-behavior:contain;padding:0 var(--pad) 15px;scrollbar-width:thin}
+  #toolCatalog h4{font-size:13px;margin:14px 0 7px;color:var(--muted)}
+  #toolbox .toolRow{display:flex;align-items:center;flex-wrap:wrap;gap:5px;user-select:none}
+  #toolbox .toolRow button{flex:0 0 auto;cursor:move;font:16px "Cambria Math",serif;padding:0 5px;min-width:34px;max-width:none;height:32px;min-height:32px;border:1px solid var(--line);border-radius:6px;position:relative}
+  #toolbox .toolRow button:is([data-tool=cases],[data-tool=matrix],[data-tool=system]){font:13px "Segoe UI",sans-serif}
+  #toolbox .toolRow button[aria-pressed=true]{color:var(--blue);background:var(--tint);border-color:var(--ring)}
+  #toolbox .toolRow button:hover{border-color:var(--blue)}
+  #picked button:hover{background:var(--tint)}
+  #picked .beforeTool:before,#picked .afterTool:after{content:'';position:absolute;left:-5px;top:0;height:100%;width:3px;background:var(--blue);border-radius:3px}
+  #picked .afterTool:after{left:auto;right:-5px}
+  #toolbox .toolRow svg{pointer-events:none}
+  #toolbox footer{gap:8px}
+  @media(max-height:460px){#toolbox p{margin-block:4px}#picked{padding:5px;min-height:46px;margin-bottom:5px}}
 </style>
 <main>
   <header>
@@ -3059,8 +3106,7 @@
             placeholder="Например, \frac{a}{b}"></textarea>
         </div>
         <div id="codeSize" title="Потяни для изменения высоты · Двойной щелчок сбрасывает размер"></div>
-        <footer><i></i><button id="discard">Отменить правки</button><button id="apply">Применить ↑</button></footer>
-        <div id="error" role="alert"></div>
+        <footer><div id="error" role="alert"></div><div class="codeActions"><button id="discard">Отменить правки</button><button id="apply">Применить ↑</button></div></footer>
       </details>
     </aside>
   </article>
@@ -3116,6 +3162,16 @@
           <mo>≥</mo>
           <mn>1</mn>
         </math>.</div>
+      <section id="desktopPrefs" hidden>
+        <strong>Окно приложения</strong>
+        <label>Запоминать положение и размер окна<input type="checkbox" id="rememberWindow"></label>
+        <label>Поверх остальных окон<input type="checkbox" id="pinWindow"></label>
+
+
+      </section>
+      <div id="panelOptions"><strong>Разделы кнопок</strong>
+        <div id="visiblePanels"></div><div id="panelActions"><button id="openTools">Создать свою панель</button><button id="removeTools" hidden>Удалить мою панель</button></div><div id="panelsWarning" role="status"></div>
+      </div>
       <section id="dataTools"><strong>Резервная копия</strong>
         <div><button id="exportJSON">Экспорт JSON</button><button id="importJSON">Импорт JSON</button></div>
         <input hidden type="file" id="backupFile" accept=".json,application/json">
@@ -3123,6 +3179,14 @@
       </section>
     </div>
     <footer><button id="resetStyle">По умолчанию</button><i></i><button class="primary close">Готово</button></footer>
+  </dialog>
+  <dialog id="toolbox" aria-labelledby="toolHeading">
+    <div class="dialogTop"><strong id="toolHeading">Моя панель</strong><span id="pickedCount"></span><i></i><button type="button" class="close" aria-label="Закрыть">×</button></div>
+    <label id="nameLine" for="panelName">Название панели<input id="panelName" maxlength="16" autocomplete="off" placeholder="Моя панель" aria-describedby="nameCount"><span id="nameCount"></span></label>
+    <p>Перетащи кнопки сюда или выбери их щелчком. Перетаскивай для сортировки, нажми для удаления.</p>
+    <div id="picked" class="tools toolRow" role="group" aria-label="Кнопки моей панели"></div>
+    <div id="toolCatalog"></div>
+    <footer><i></i><button class="close">Отмена</button><button class="primary" id="toolSave">Сохранить</button></footer>
   </dialog>
   <dialog id="restoreBox" aria-labelledby="restoreTitle">
     <div class="dialogTop"><strong id="restoreTitle">Восстановление данных</strong><i></i><button class="close"
@@ -3154,13 +3218,13 @@
   </dialog>
   <div id="suggest" hidden></div>
   <dialog id="guide" aria-labelledby="guideTitle">
-    <div class="bar dialogTop"><strong id="guideTitle">Справка · Formula 1.0</strong><i></i><button class="close"
+    <div class="bar dialogTop"><strong id="guideTitle">Справка · Formula 1.4</strong><i></i><button class="close"
         id="closeGuide" aria-label="Закрыть справку" title="Закрыть · Esc" autofocus>✕</button></div>
     <nav aria-label="Разделы справки"></nav>
     <div id="pages" tabindex="0">
       <div data-title="Начало">
         <h2>Для чего нужен редактор</h2>
-        <p>Здесь можно писать условия задач или решения с пояснениями. Набирай текст и формулы в одном поле. При
+        <p>Здесь можно писать условия задачи или решения с пояснениями. Набирай текст и формулы в одном поле. При
           копировании редактор автоматически переведёт формулы в LaTeX и сохранит текст и переносы строк.</p>
         <h3>Как вставить формулу</h3>
         <p>Начни с обычного текста. В месте, где нужна формула, нажми <bdi>+ Формула</bdi> или <kbd>Ctrl + M</kbd>.
@@ -3194,12 +3258,10 @@
           Стили можно сочетать. Повторный выбор снимает стиль. «Убрать оформление» сбрасывает всё выделение цветом и
           начертание в выбранном фрагменте. Формулы внутри выделения не меняются.</p>
         <h3>Высота поля</h3>
-        <p>Потяни полоску под основным полем вверх или вниз. Высота сохраняется между запусками в том же браузере для
-          этого файла. Двойной щелчок по полоске вернёт исходную высоту и сбросит сохранённое значение. Ширина зависит
+        <p>Потяни полоску под основным полем вверх или вниз. Высота сохраняется между запусками приложения. Двойной щелчок по полоске вернёт исходную высоту и сбросит сохранённое значение. Ширина зависит
           от ширины окна.</p>
         <h3>Черновик</h3>
-        <p>Редактор автоматически сохраняет текущую запись и позицию курсора в этом браузере. При следующем открытии
-          того же файла можно продолжить с места остановки. Неприменённые правки LaTeX восстанавливаются отдельно от
+        <p>Редактор автоматически сохраняет текущую запись и позицию курсора на этом компьютере. При следующем запуске можно продолжить с места остановки. Неприменённые правки LaTeX восстанавливаются отдельно от
           визуальной записи. «Очистить» очищает и черновик. Для постоянного хранения нескольких записей используй
           шаблоны.</p>
       </div>
@@ -3210,11 +3272,11 @@
           QWERTY. Например, клавиши <code>ч</code> и <code>н</code> дадут <code>x</code> и <code>y</code>. Для заглавных
           букв удерживай Shift. Пробел добавляет интервал внутри формулы. Чтобы вернуться к обычному тексту, нажми
           <kbd>Esc</kbd> или выйди стрелкой за край формулы. Стрелка ← в начале переводит курсор перед формулой, → в
-          конце — после неё. Внутри дроби или индекса стрелки сначала выводят из вложенного поля.
-        </p>
+          конце — после неё. Внутри дроби или индекса стрелки сначала выводят из вложенного поля.</p>
         <p>Раскладка Windows остаётся прежней. Преобразование действует при наборе с физической клавиатуры в формуле и в
           подсказках команд. Вставленный текст и код в нижней панели остаются без изменений.</p>
         <h3>Сочетания символов</h3>
+        <p>Для знака ≔ набери <code>:=</code>. В формуле редактор выводит <code>\coloneqq</code> и принимает также <code>\coloneq</code>. Для компиляции в LaTeX подключи <code>\usepackage{mathtools}</code>.</p>
         <p>В основном поле набирай знаки подряд, без пробелов. Замена происходит сразу.</p>
         <table>
           <thead>
@@ -3278,7 +3340,7 @@
         <p>Чтобы поменять порядок, перетащи название раздела мышью или пальцем. Синяя линия показывает место вставки.
           Отпусти раздел над линией или нажми Esc для отмены. Перемещать можно и свёрнутые разделы. С клавиатуры выбери
           заголовок клавишей Tab и нажми <kbd>Alt + ↑</kbd> или <kbd>Alt + ↓</kbd>.</p>
-        <p>Порядок и состояние разделов сохраняются в браузере для этого файла, если доступно локальное хранилище.
+        <p>Порядок и состояние разделов сохраняются в папке Data, если доступна запись.
           Команды через <code>\</code> работают и при скрытых кнопках.</p>
         <p>В «Основных» собраны дроби, степени, индексы, корни, биномиальные коэффициенты и скобки. В «Алгебре»
           находятся обозначения векторов, норма, скалярное произведение, определитель, скобка с пояснением, стрелка с
@@ -3288,8 +3350,7 @@
           он остаётся обычным знаком. В формуле редактор преобразует его в команду LaTeX. Наведи указатель на кнопку,
           чтобы увидеть команду.</p>
         <p>Кванторы ∀, ∃ и ∄ находятся в «Логике», знаки ≠, ≡ и ⊥ — в «Операциях». Для ⊥ подходят обе команды —
-          <code>\bot</code> и <code>\perp</code>.
-        </p>
+          <code>\bot</code> и <code>\perp</code>.</p>
         <h3>Дроби, корни и индексы</h3>
         <p>Выдели фрагмент и нажми <kbd>/</kbd> или кнопку дроби. Выделение станет числителем. Без выделения в формуле
           редактор берёт ближайшее произведение, например <code>2xy</code>. Чтобы обернуть выражение, выдели его и
@@ -3308,24 +3369,22 @@
           основания сразу нажми <kbd>Tab</kbd>. Пример — <code>\log_{2} 8</code>.</p>
         <p>Нажми <bdi>lim</bdi>, введи условие под знаком предела и нажми <kbd>Tab</kbd>. Введи выражение справа.
           Стрелку → можно набрать как <code>-&gt;</code> в формуле или выбрать в группе «Логика». Пример —
-          <code>\lim_{x\to 0}\frac{\sin x}{x}</code>.
-        </p>
+          <code>\lim_{x\to 0}\frac{\sin x}{x}</code>.</p>
         <h3>Суммы, произведения и интегралы</h3>
         <p>Нажми ∑, ∏ или ∫. Сначала введи нижний предел, затем <kbd>Tab</kbd>, верхний предел и снова <kbd>Tab</kbd>.
           Теперь вводи выражение справа от знака.</p>
-        <h3>Парные скобки</h3>
+        <p>В «Логике» есть ∃! (существует единственный), ↪ (вложение), ↠ (сюръекция) и □ (конец доказательства). Для □ введи <code>\square</code>. Отношения сравнения, делимости и знаки операций находятся в «Операциях». Знак ∣ вводится командой <code>\mid</code>.</p>
+        <h3>Парные скобки</h3><p>Для квадратных скобок используй кнопку [x] или команду <code>\brackets</code>.</p>
         <p>Набери открывающую скобку <code>(</code>, <code>[</code> или <code>{</code>. Вторая появится автоматически.
           Закрывающая клавиша выведет курсор за готовую скобку. Внутри формулы скобки растут по высоте содержимого.
           Ближайшая пара подсвечивается синим. Для модуля используй <code>|</code> с обеих сторон.</p>
         <p>Чтобы обернуть фрагмент, выдели его мышью или сочетанием Shift со стрелками и нажми открывающую скобку. В
           формуле также можно нажать кнопку корня, нормы или вектора. Например, выдели <code>a+b</code> и нажми
-          <code>(</code>, затем <code>^2</code>.
-        </p>
+          <code>(</code>, затем <code>^2</code>.</p>
         <p>В конце раздела «Основные» нажми ⌈x⌉ для округления вверх или ⌊x⌋ для округления вниз.
           Можно сначала выделить выражение или ввести команду <code>\ceil</code> либо <code>\floor</code>.
           Например, ⌈−1,2⌉ = −1, а ⌊−1,2⌋ = −2. В LaTeX используются пары
-          <code>\lceil</code> и <code>\rceil</code>, <code>\lfloor</code> и <code>\rfloor</code>.
-        </p>
+          <code>\lceil</code> и <code>\rceil</code>, <code>\lfloor</code> и <code>\rfloor</code>.</p>
         <h3>Алгебра и функции</h3>
         <table>
           <tr>
@@ -3379,8 +3438,7 @@
         <h3>Матрицы</h3>
         <p>Нажми «Матрица», выбери от 1 до 10 строк и столбцов и вид скобок. После вставки переходи по ячейкам с помощью
           <kbd>Tab</kbd> и <kbd>Shift + Tab</kbd>, по строкам — стрелками ↑ и ↓. Щелчок по ячейке сразу переводит в неё
-          курсор.
-        </p>
+          курсор.</p>
       </div>
       <div data-title="Шаблоны и история" hidden>
         <h2>Шаблоны</h2>
@@ -3430,11 +3488,14 @@
           Совпадающие записи пропускаются, а занятая команда остаётся у местного шаблона. Выбери «Заменить», чтобы
           полностью восстановить шаблоны из файла. Остальные отмеченные разделы заменяются целиком. Перед заменой
           полезно экспортировать текущие данные. Импорт черновика сбрасывает историю отмены в редакторе.</p>
+        <h3>Разделы кнопок и своя панель</h3>
+        <p>Открой «Настройки» и отметь нужные разделы. Скрытые разделы остаются доступны в конструкторе, а их команды работают как обычно.</p>
+        <p>Нажми «Создать свою панель». Перетаскивай кнопки из каталога в верхнюю область или добавляй их щелчком. Изменить порядок можно мышью или клавишами Alt + ← и Alt + → на выбранной кнопке. Щелчок по добавленной кнопке убирает её. Нажми «Сохранить».</p>
+        <p>Введи название длиной до 16 знаков. Пустое поле вернёт название «Моя панель». Панель можно сворачивать, перемещать и скрывать. Для переименования или замены кнопок нажми «Изменить мою панель». Для удаления нажми «Удалить мою панель» и подтверди действие. Название и состав входят в раздел «Панели инструментов» резервной копии.</p>
         <h3>Где хранятся данные</h3>
-        <p>Записи и настройки сохраняются локально в профиле браузера для этого файла. На общем компьютере они доступны
-          другим пользователям профиля. Если очистить данные браузера, сменить профиль, переместить или переименовать
-          файл, записи могут стать недоступны. Черновик тоже доступен другим пользователям этого профиля. Если один файл
-          открыт в нескольких окнах, они используют общий черновик.</p>
+        <p>В версии для Windows рядом с <code>Formula.exe</code> находится папка <code>Data</code>. В профиле WebView2 внутри неё хранятся черновик, история, шаблоны, панели и настройки редактора. Пользователи с доступом к папке могут прочитать эти записи.</p>
+        <p>В <code>Data\window.ini</code> хранятся параметры окна. Они не входят в экспорт JSON. Файл <code>Data\Editor\index.html</code> — рабочая копия редактора, которая обновляется при запуске.</p>
+        <p>Перед обновлением сделай экспорт JSON в настройках, закрой приложение и замени файлы программы, сохранив папку <code>Data</code>. Для переноса на другой компьютер импортируй JSON и выбери нужные разделы. Храни копию в безопасном месте.</p>
       </div>
       <div data-title="Копирование" hidden>
         <h2>Как перенести формулу или её часть</h2>
@@ -3462,8 +3523,7 @@
         <pre>\sum_{i=1}^{n}\frac{x_i}{n}</pre>
         <h3>Сообщение</h3>
         <p>Редактор ищет команды LaTeX в тексте. Чтобы точно указать границы выражения, используй <code>\(…\)</code>,
-          <code>\[…\]</code>, <code>$…$</code> или <code>$$…$$</code>.
-        </p>
+          <code>\[…\]</code>, <code>$…$</code> или <code>$$…$$</code>.</p>
         <pre>Пусть \(x\in\mathbb{R}\). Докажи, что \(x^2\geq 0\).</pre>
         <p>Команды, скобки, числа и операции выделены цветом. Потяни полоску под кодом, чтобы изменить высоту. Она
           сохраняется отдельно. Двойной щелчок вернёт исходную высоту.</p>
@@ -3473,22 +3533,29 @@
           применении или отмене правок.</p>
         <p>Оформление обычного текста передаётся командами <code>\textbf</code>, <code>\textit</code>,
           <code>\underline</code> и <code>\colorbox</code>. Для цвета в документе LaTeX нужен пакет xcolor. В чате такие
-          команды могут отображаться как текст.
-        </p>
+          команды могут отображаться как текст.</p>
         <h3>Применение правок</h3>
         <p>Нажми «Применить ↑» или <kbd>Ctrl + Enter</kbd> в нижнем поле. Код заменит всё содержимое основного поля.
           Пока правки не применены, верхнее поле заблокировано. «Отменить правки» возвращает код исходного сообщения.
         </p>
         <p>Редактор понимает команды панели, базовые функции, дроби, корни, суммы, индексы и матрицы
           <code>matrix</code>, <code>pmatrix</code>, <code>bmatrix</code>, <code>vmatrix</code>. Поддержка LaTeX
-          частичная. Если появилась ошибка, проверь команду и парные скобки возле указанной позиции.
-        </p>
+          частичная. Если появилась ошибка, проверь команду и парные скобки возле указанной позиции.</p>
       </div>
       <div data-title="Клавиши" hidden>
         <h2>Горячие клавиши</h2>
+        <h3>Рабочее пространство</h3>
+        <table><tr><th>Ctrl + Shift + F</th><td>Скрыть или вернуть панели инструментов</td></tr>
+        <tr><th>F11</th><td>Включить или выключить полноэкранный режим концентрации</td></tr></table>
+        <p>В «Настройках» приложения Windows можно включить запоминание размера и положения окна или закрепить его поверх остальных.</p>
         <h3>Основное поле</h3>
         <table>
           <tr>
+            <th>Backspace / Delete</th><td>Сразу после формулы Backspace входит в неё и удаляет последний символ. Перед формулой Delete удаляет первый символ и оставляет курсор внутри.</td>
+          </tr>
+          <tr>
+            <th>Ctrl + Backspace / Ctrl + Delete</th><td>Удалить слово или формулу слева / справа. Внутри формулы удаляется весь блок. Если есть выделение, удаляется только выделенный фрагмент.</td>
+          </tr><tr>
             <th>Ctrl + M</th>
             <td>Начать формулу в тексте</td>
           </tr>
@@ -3627,11 +3694,37 @@
   const $ = id => document.getElementById(id), f = $('field'), D = $('dialog'), bs = '\\';
   const groups = {
     'Множества': '∈in ∉notin ∋ni ∅emptyset ⊂subset ⊆subseteq ⊊subsetneq ⊈nsubseteq ⊃supset ⊇supseteq ⊋supsetneq ⊉nsupseteq ∪cup ∩cap ∖setminus ℕN ℤZ ℚQ ℝR ℂC',
-    'Логика': '∀forall ∃exists ∄nexists ¬neg ∧land ∨lor ⇒Rightarrow ⇐Leftarrow ⇔Leftrightarrow ⇏nRightarrow ⇎nLeftrightarrow →to ←leftarrow ↔leftrightarrow ↦mapsto ⊢vdash ⊨models ⊤top ∴therefore ∵because',
-    'Операции': '±pm ∓mp ×times ⋅cdot ÷div ∘circ ⊕oplus ⊗otimes ≤le ≥ge ≠ne ≡equiv ≈approx ∼sim ∝propto ∥parallel ⊥perp ∞infty ∂partial ∇nabla …ldots ⋯cdots ⋮vdots ⋱ddots',
+    'Логика': '∀forall ∃exists ∃! ∄nexists ¬neg ∧land ∨lor ⇒Rightarrow ⇐Leftarrow ⇔Leftrightarrow ⇏nRightarrow ⇎nLeftrightarrow →to ←leftarrow ↔leftrightarrow ↦mapsto ↪hookrightarrow ↠twoheadrightarrow ⊢vdash ⊨models ⊤top ∴therefore ∵because □square',
+    'Операции': '±pm ∓mp ×times ⋅cdot ÷div ∘circ ⋆star ∗ast ⊕oplus ⊖ominus ⊗otimes ⊙odot ≔coloneqq ≤le ≥ge ≪ll ≫gg ≠ne ≡equiv ≈approx ∼sim ≃simeq ≅cong ∝propto ∣mid ∤nmid ∥parallel ⊥perp ∞infty ∂partial ∇nabla …ldots ⋯cdots ⋮vdots ⋱ddots',
     'Греческие': 'αalpha βbeta γgamma δdelta εvarepsilon ζzeta ηeta θtheta ιiota κkappa λlambda μmu νnu ξxi πpi ρrho σsigma τtau υupsilon φvarphi χchi ψpsi ωomega ΓGamma ΔDelta ΘTheta ΛLambda ΞXi ΠPi ΣSigma ΦPhi ΨPsi ΩOmega'
   };
-  let codes = {}; for (let list of Object.values(groups)) for (let v of list.split(' ')) codes[v[0]] = bs + (v.length == 2 ? 'mathbb{' + v[1] + '}' : v.slice(1));
+  const doubleSigns = new Map([['∃!',bs+'exists!']])
+  const meanings = {'∃!':'Существует единственный', '≔':'Равно по определению', '≅':'Изоморфизм, конгруэнтность', '≃':'Эквивалентность', '≪':'Много меньше', '≫':'Много больше', '∣':'Делимость, условие', '∤':'Не делит', '⋆':'Бинарная операция', '∗':'Операция, свёртка', '⊙':'Поэлементное произведение', '⊖':'Специальная операция вычитания', '↪':'Вложение, инъекция', '↠':'Сюръекция', '□':'Конец доказательства'}
+  Object.assign(meanings,{
+    '∈':'Принадлежит множеству','∉':'Не принадлежит множеству','∋':'Содержит элемент','∅':'Пустое множество',
+    '⊂':'Подмножество','⊆':'Подмножество или равно','⊊':'Собственное подмножество','⊈':'Не является подмножеством',
+    '⊃':'Надмножество','⊇':'Надмножество или равно','⊋':'Собственное надмножество','⊉':'Не является надмножеством',
+    '∪':'Объединение','∩':'Пересечение','∖':'Разность множеств','ℕ':'Натуральные числа','ℤ':'Целые числа','ℚ':'Рациональные числа','ℝ':'Действительные числа','ℂ':'Комплексные числа',
+    '∀':'Для любого','∃':'Существует','∄':'Не существует','¬':'Отрицание','∧':'Конъюнкция (и)','∨':'Дизъюнкция (или)',
+    '⇒':'Из левого следует правое','⇐':'Из правого следует левое','⇔':'Тогда и только тогда','⇏':'Не следует','⇎':'Логическая неэквивалентность',
+    '→':'Отображение или переход','←':'Стрелка влево','↔':'Двусторонняя связь','↦':'Переход от элемента к его образу',
+    '⊢':'Формальная выводимость','⊨':'Семантическое следование','⊤':'Истина','∴':'Следовательно','∵':'Поскольку',
+    '±':'Плюс-минус','∓':'Минус-плюс','×':'Умножение или декартово произведение','⋅':'Умножение или скалярное произведение','÷':'Деление','∘':'Композиция функций',
+    '⊕':'Прямая сумма или исключающее ИЛИ','⊗':'Тензорное произведение','≤':'Меньше или равно','≥':'Больше или равно','≠':'Не равно',
+    '≡':'Тождество или сравнение по модулю','≈':'Приблизительно равно','∼':'Подобие или эквивалентность','∝':'Пропорционально',
+    '∥':'Параллельность','⊥':'Перпендикулярность или ложь','∞':'Бесконечность','∂':'Частная производная','∇':'Набла, оператор градиента',
+    '…':'Многоточие на строке','⋯':'Многоточие на средней линии','⋮':'Вертикальное многоточие','⋱':'Диагональное многоточие'
+  })
+  const greekNames='Альфа Бета Гамма Дельта Эпсилон Дзета Эта Тета Йота Каппа Лямбда Мю Ню Кси Пи Ро Сигма Тау Ипсилон Фи Хи Пси Омега'.split(' ')
+  ;[...'αβγδεζηθικλμνξπρστυφχψω'].forEach((ch,i)=>{
+    meanings[ch]=greekNames[i]+' (строчная)'
+    meanings[ch.toUpperCase()]=greekNames[i]+' (прописная)'
+  })
+  const functionTitles={ln:'Натуральный логарифм',exp:'Экспонента',sin:'Синус',cos:'Косинус',tan:'Тангенс',cot:'Котангенс',arcsin:'Арксинус',arccos:'Арккосинус',arctan:'Арктангенс',min:'Минимум',max:'Максимум',det:'Определитель'}
+  let codes = {}
+  for (let list of Object.values(groups)) for (let v of list.split(' ')) {
+    if (!doubleSigns.has(v)) codes[v[0]] = bs + (v.length === 2 ? 'mathbb{' + v[1] + '}' : v.slice(1))
+  }
   let doc = [], pos = 0, active = -1
   function btn(parent, label, title, fn) {let b = document.createElement('button'); b.textContent = label; b.title = title; b.onclick = () => {f.focus(); fn()}; $(parent).append(b); return b}
   document.onmousedown = e => {if (e.target.closest('button') && !D.open && !shelf.open && !prefs.open) e.preventDefault()}
@@ -3766,12 +3859,15 @@
   const panels = []
   function refreshGroups(save = false) {
     for (let {id, title, box, trigger, items} of panels) {
+      box.hidden = hiddenPanels.has(id)
       let open = !folded.has(id)
       box.classList.toggle('folded', !open)
       items.hidden = !open; trigger.setAttribute('aria-expanded', String(open))
       trigger.title = (open ? 'Свернуть' : 'Развернуть') + ' раздел «' + title + '»' + ' · Перетащи для перемещения'
     }
-    let all = panels.every(g => folded.has(g.id))
+    let visible = panels.filter(g => !hiddenPanels.has(g.id))
+    $('foldAll').hidden = !visible.length
+    let all = visible.every(g => folded.has(g.id))
     $('foldAll').textContent = all ? 'Развернуть все' : 'Свернуть все'
     if (save) try {localStorage.setItem(panelStateKey, JSON.stringify([...folded]))} catch { }
   }
@@ -3786,8 +3882,8 @@
   function toolLine(id, title, names) {
     panel(id, title)
     for (let t of names.split(' ')) {
-      let [txt, h] = templates[t] || [t, t]
-      let b = btn(id, txt, h + ' · ' + bs + t, () => runTemplate(t)); b.dataset.tool = t; b.setAttribute('aria-label', h)
+      let [txt, h] = templates[t] || [t, functionTitles[t] || t]
+      let b = btn(id, txt, h + ' · ' + bs + (t==='square'?'brackets':t), () => runTemplate(t)); b.dataset.tool = t; b.setAttribute('aria-label', h)
       const icons = {
         root: '<path d="M2 13h3l3 7 4-16h16" stroke-width="0.87"/><text x="2" y="9" font-size="11">n</text><text x="16" y="18" font-size="16">x</text>',
         underbrace: '<text x="4" y="11" font-size="13">a+b</text><path d="M3 12Q3 15 7 15H12Q15 15 15 18Q15 15 18 15H23Q27 15 27 12"/><text x="12" y="23" font-size="10">n</text>',
@@ -3804,9 +3900,18 @@
   toolLine('bounds', 'Знаки', 'sum prod int lim bigcup bigcap bigoplus')
   for (let k in groups) {
     panel(k, k, true)
-    for (let v of groups[k].split(' ')) btn(k, v[0], codes[v[0]], () => active < 0 ? insert(v[0]) : type(v[0]))
+    for (let v of groups[k].split(' ')) {
+      let ch = doubleSigns.has(v) ? v : v[0], code = doubleSigns.get(v) || codes[ch]
+      let title = meanings[ch] ? meanings[ch]+' · '+code : code
+      btn(k, ch, title, () => active < 0 ? insert(ch) : type(ch))
+    }
   }
-  $('foldAll').onclick = () => {folded = panels.every(g => folded.has(g.id)) ? new Set() : new Set(panels.map(g => g.id)); refreshGroups(true)}
+  $('foldAll').onclick = () => {
+    let visible = panels.filter(g => !hiddenPanels.has(g.id))
+    let expand = visible.every(g => folded.has(g.id))
+    for (let g of visible) expand ? folded.delete(g.id) : folded.add(g.id)
+    refreshGroups(true)
+  }
   const groupOrderKey = 'formula.groupOrder.v1'
   const groupHost = $('keys')
   let movingGroup = null
@@ -3863,6 +3968,7 @@
     }
     let best = Infinity, target, r
     for (const g of panels) {
+      if (g.box.hidden) continue
       const b = g.box.getBoundingClientRect()
       const dist = Math.max(0, b.top - y, y - b.bottom) * 10000 + Math.max(0, b.left - x, x - b.right)
       if (dist < best) {best = dist; target = g; r = b}
@@ -3893,18 +3999,189 @@
     b.onlostpointercapture = b.onpointercancel = () => {if (movingGroup?.g === g) finishGroupMove(false)}
     b.onkeydown = e => {
       if (!e.altKey || !['ArrowDown', 'ArrowUp'].includes(e.key)) return
-      e.preventDefault(); let i = panels.indexOf(g)
-      placeGroup(g, Math.max(0, Math.min(panels.length, i + (e.key === 'ArrowDown' ? 2 : -1))))
+      e.preventDefault(); e.stopPropagation()
+      let dir=e.key==='ArrowDown'?1:-1, j=panels.indexOf(g)+dir
+      while (panels[j]?.box.hidden) j+=dir
+      if (panels[j]) placeGroup(g,j+Number(dir>0))
       b.focus()
     }
     b.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown')
   }
   window.addEventListener('blur', () => finishGroupMove(false))
   window.addEventListener('keydown', e => {if (movingGroup && e.key === 'Escape') {e.preventDefault(); e.stopImmediatePropagation(); finishGroupMove(false)} }, true)
+  const panelConfigKey = 'formula.panelConfig.v1'
+  const standardGroups = panels.slice(), toolCatalog = new Map()
+  const defaultName='Моя панель', nameField=$('panelName')
+  let panelName=defaultName
+  function updateNameCount(){ $('nameCount').textContent=nameField.value.length+' / '+nameField.maxLength }
+  nameField.oninput=updateNameCount
+  let hiddenPanels = new Set(), myTools = [], editingTools = [], dragKey = null
+  const toolbox = $('toolbox'), picked = $('picked')
+  function validToolList(ids) {
+    return Array.isArray(ids) && ids.length <= toolCatalog.size && new Set(ids).size === ids.length && ids.every(id => toolCatalog.has(id))
+  }
+  function initPanels() {
+    for (let g of standardGroups) for (let b of g.items.children) {
+      const key = b.dataset.tool ? 'tool:'+b.dataset.tool : 'symbol:'+(b.textContent==='≔'?':=':b.textContent)
+      toolCatalog.set(key,{source:b,group:g})
+    }
+    let cfg
+    try { cfg = JSON.parse(localStorage.getItem(panelConfigKey)) } catch {}
+    setPanels(validToolList(cfg?.custom)?cfg.custom:[], Array.isArray(cfg?.hidden)?cfg.hidden:[],cfg?.name)
+  }
+  function duplicateTool(id) {
+    let b = toolCatalog.get(id).source.cloneNode(true)
+    b.removeAttribute('id')
+    b.dataset.key = id
+    b.type='button'
+    return b
+  }
+  function setPanels(ids,hidden,name) {
+    panelName=ids.length && typeof name==='string' && name.length<=nameField.maxLength && name.trim() || defaultName
+    myTools = ids.slice()
+    let g = panels.find(g=>g.id==='customPanel')
+    if (!ids.length && g) {
+      g.box.remove(); panels.splice(panels.indexOf(g),1)
+    } else if (ids.length) {
+      if (!g) {
+        panel('customPanel',panelName)
+        g=panels.at(-1); allowGroupMove(g)
+      }
+      g.title=panelName
+      g.trigger.textContent=panelName
+      g.items.setAttribute('aria-label',panelName)
+      g.items.replaceChildren()
+      for(let id of ids){
+        let b=duplicateTool(id)
+        b.onclick=()=>toolCatalog.get(id).source.click()
+        g.items.append(b)
+      }
+    }
+    let known=new Set(panels.map(g=>g.id))
+    hiddenPanels=new Set(hidden.filter(id=>known.has(id)))
+    folded=new Set([...folded].filter(id=>known.has(id)))
+    renderVisibility()
+  }
+  function savePanels(){
+    try {
+      localStorage.setItem(panelConfigKey,JSON.stringify({hidden:[...hiddenPanels],custom:myTools,name:panelName}))
+      $('panelsWarning').textContent=''
+    } catch { $('panelsWarning').textContent='Изменения действуют до закрытия окна. Хранилище недоступно.' }
+    refreshGroups(true);saveGroupOrder()
+  }
+  function renderVisibility(){
+    let list=$('visiblePanels')
+    list.replaceChildren()
+    for(let g of panels){
+      let label=element('label'), input=element('input')
+      input.type='checkbox';input.checked=!hiddenPanels.has(g.id);input.dataset.panel=g.id
+      input.onchange=()=>{
+        if(input.checked)hiddenPanels.delete(g.id);else hiddenPanels.add(g.id)
+        savePanels()
+      }
+      label.append(input,g.title);list.append(label)
+    }
+    $('removeTools').hidden=!myTools.length
+    $('openTools').textContent=myTools.length?'Изменить мою панель':'Создать свою панель'
+  }
+  function moveTool(key,at){
+    let old=editingTools.indexOf(key)
+    if(old>=0){editingTools.splice(old,1);if(old<at)at--}
+    editingTools.splice(at,0,key);paintPicked()
+  }
+  function editorTool(id,inPanel){
+    let b=duplicateTool(id)
+    b.draggable=true
+    let description=b.title
+    b.title=description+(inPanel?' · Щелчок удаляет · Alt + ←/→ перемещает':' · Нажми или перетащи')
+    b.setAttribute('aria-label',(inPanel?'Убрать ':'Добавить ')+description)
+    b.onclick=()=>{
+      let i=editingTools.indexOf(id)
+      if(i===-1)editingTools.push(id);else editingTools.splice(i,1)
+      paintPicked()
+      if(inPanel) picked.children[Math.min(i,editingTools.length-1)]?.focus()
+      else if(i===-1)picked.scrollTop=picked.scrollHeight
+    }
+    if(inPanel)b.onkeydown=e=>{
+      if(!e.altKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
+      e.preventDefault()
+      let i=editingTools.indexOf(id),j=i+(e.key==='ArrowLeft'?-1:1)
+      if(j<0||j>=editingTools.length)return
+      ;[editingTools[i],editingTools[j]]=[editingTools[j],editingTools[i]]
+      paintPicked();picked.children[j].focus()
+    }
+    b.ondragstart=e=>{
+      dragKey=id;e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='copyMove'
+      picked.classList.add('accepting')
+    }
+    b.ondragend=endToolDrag
+    return b
+  }
+  function paintPicked(){
+    picked.replaceChildren(...editingTools.map(id=>editorTool(id,true)))
+    $('pickedCount').textContent=editingTools.length
+    for(let b of $('toolCatalog').querySelectorAll('button')){
+      let added=editingTools.includes(b.dataset.key)
+      b.setAttribute('aria-pressed',String(added))
+      b.title=toolCatalog.get(b.dataset.key).source.title+(added?' · Уже на панели, нажми для удаления':' · Нажми или перетащи')
+    }
+    $('toolSave').disabled=!editingTools.length
+  }
+  function clearMarker(){
+    for(let b of picked.querySelectorAll('.beforeTool,.afterTool'))b.classList.remove('beforeTool','afterTool')
+  }
+  function endToolDrag(){
+    dragKey=null;picked.classList.remove('accepting');clearMarker()
+  }
+  function insertionPoint(e){
+    for(let i=0;i<picked.children.length;i++){
+      let r=picked.children[i].getBoundingClientRect()
+      if(e.clientY<r.top-3 || (e.clientY<=r.bottom+3 && e.clientX<r.left+r.width/2))return i
+    }
+    return picked.children.length
+  }
+  picked.ondragover=e=>{
+    if(!dragKey)return
+    e.preventDefault();e.dataTransfer.dropEffect=editingTools.includes(dragKey)?'move':'copy'
+    clearMarker()
+    let before=picked.children[insertionPoint(e)]
+    if(before)before.classList.add('beforeTool')
+    else picked.lastElementChild?.classList.add('afterTool')
+  }
+  picked.ondragleave=e=>{if(!picked.contains(e.relatedTarget))clearMarker()}
+  picked.ondrop=e=>{
+    e.preventDefault()
+    if(!dragKey)return
+    let at=insertionPoint(e),id=dragKey
+    endToolDrag();moveTool(id,at)
+  }
+  $('openTools').onclick=()=>{
+    nameField.value=panelName
+    updateNameCount()
+    editingTools=myTools.slice()
+    let list=$('toolCatalog');list.replaceChildren()
+    for(let g of standardGroups){
+      let row=element('div','tools toolRow')
+      for(let [id,item] of toolCatalog)if(item.group===g)row.append(editorTool(id,false))
+      list.append(element('h4','',g.title),row)
+    }
+    paintPicked();toolbox.showModal();list.scrollTop=picked.scrollTop=0
+  }
+  toolbox.onclose=()=>{endToolDrag();$('toolCatalog').replaceChildren();picked.replaceChildren()}
+  for(let b of toolbox.querySelectorAll('.close'))b.onclick=()=>toolbox.close()
+  $('toolSave').onclick=()=>{
+    if(!editingTools.length)return
+    setPanels(editingTools,[...hiddenPanels],nameField.value);savePanels();toolbox.close()
+  }
+  $('removeTools').onclick=()=>{
+    if(!myTools.length || !confirm('Удалить панель «'+panelName+'»? Стандартные разделы останутся без изменений.'))return
+    setPanels([],[...hiddenPanels]);savePanels();$('openTools').focus()
+  }
+  initPanels()
   restoreGroupOrder()
-  panels.forEach(allowGroupMove)
+  standardGroups.forEach(allowGroupMove)
   refreshGroups()
-  const substitutions = {'!=': '≠', '<=': '≤', '>=': '≥', '=>': '⇒', '≤>': '⇔', '->': '→', '+-': '±', 'oo': '∞'}
+  const substitutions = {':=':'≔', '!=': '≠', '<=': '≤', '>=': '≥', '=>': '⇒', '≤>': '⇔', '->': '→', '+-': '±', 'oo': '∞'}
   for (let [pair, sign] of Object.entries(substitutions)) {
     let tr = $('quickPairs').insertRow()
     tr.insertCell().append(element('code', '', pair === '≤>' ? '<=>' : pair))
@@ -3945,7 +4222,7 @@
     if (pick >= choices.length) pick = 0
     popup.replaceChildren(); popup.hidden = false
     let head = document.createElement('div'); head.textContent = bs + command + (choices.length ? '' : '  ·  Нет совпадений'); popup.append(head)
-    choices.forEach((t, i) => {let b = btn('suggest', bs + t, 'Вставить', () => commit(t)); let span = document.createElement('span'); if (personal.has(t)) {span.className = 'personal'; span.textContent = personal.get(t).name; b.title = 'Шаблон «' + span.textContent + '»'} else span.textContent = templates[t]?.[0] || symbols.get(t) || t; b.append(span); b.classList.toggle('on', i === pick)})
+    choices.forEach((t, i) => {let b = btn('suggest', bs + t, 'Вставить', () => commit(t)); let span = document.createElement('span'); if (personal.has(t)) {span.className = 'personal'; span.textContent = personal.get(t).name; b.title = 'Шаблон «' + span.textContent + '»'} else span.textContent = symbols.get(t) || templates[t==='brackets'?'square':t]?.[0] || t; b.append(span); b.classList.toggle('on', i === pick)})
     if (menuPlaced) return
     menuPlaced = true
     popup.classList.toggle('withTemplates', personal.size > 0)
@@ -3962,7 +4239,8 @@
     if (!t) return
     dismiss()
     if (personal.has(t)) return useRow(personal.get(t), false, selection())
-    if (Object.hasOwn(templates, t) || functions.includes(t)) return runTemplate(t)
+    if (t === 'brackets') return runTemplate('square')
+    if (t !== 'square' && (Object.hasOwn(templates, t) || functions.includes(t))) return runTemplate(t)
     let ch = symbols.get(t); if (ch) active < 0 ? insert(ch) : type(ch)
   }
   function commandKey(k) {
@@ -4072,6 +4350,7 @@
       let args = n.args?.map(encodeMath) || []
       let tokens = args.map((z, j) => !z.value && (['log', 'lim'].includes(n.t) || n.t === 'root' && !j) ? '' : '\u0001' + j + '\u0002')
       let code = tokenCode(n, tokens), start = value.length, last = 0
+      if (n === '∃' && list[parts.length + 1] === '!') code = code.trimEnd()
       if (args.length) for (let match of code.matchAll(/\u0001(\d+)\u0002/g)) {
         value += code.slice(last, match.index); last = match.index + match[0].length
         let part = args[+match[1]]; part.offset = value.length
@@ -4141,6 +4420,7 @@
 
   const symbols = new Map(Object.entries(codes).map(([k, v]) => [v.slice(1), k]))
   for (let [name, ch] of Object.entries({bot: '⊥', gets: '←', owns: '∋', neq: '≠', leq: '≤', geq: '≥', epsilon: 'ε', phi: 'φ', rightarrow: '→', implies: '⇒', iff: '⇔', varnothing: '∅', wedge: '∧', vee: '∨', lnot: '¬', cdots: '⋯', ldots: '…', dots: '…', vert: '|', lvert: '|', rvert: '|', quad: ' ', qquad: ' '})) symbols.set(name, ch)
+  symbols.set('coloneq','≔')
   for (let ch of 'RNZQC') symbols.set(ch, symbols.get('mathbb{' + ch + '}'))
   function parseMath(str) {
     let i = 0, depth = 0
@@ -4151,6 +4431,7 @@
     const block = (t, args, c = 1) => ({t, args, c, r: args.length / c})
     function arg() {skip(); if (i >= str.length || str[i] === '}') error('Нужен аргумент'); if (++depth > 80) error('Слишком много вложений'); let v = atom(); depth--; return v}
     function atom() {
+      if (take(':=')) return ['≔']
       if (take('{')) {let v = seq('}'); need('}'); return v}
       if (!take(bs)) {if ('^_&'.includes(str[i])) error('Неожиданный знак ' + str[i]); let ch = String.fromCodePoint(str.codePointAt(i)); i += ch.length; return [ch]}
       if (i >= str.length) error('Не закончена команда')
@@ -4486,7 +4767,7 @@
   codeSize.ondblclick = () => {codeDrag = null; tex.style.height = ''; writeLocal('codeHeight', 90)}
   let dirty = false
   function sync() {queueDraft(); lock(false); let value = output(doc, true); if (tex.value !== value) tex.value = value; colorCode(); $('copy').disabled = !tex.value.trim(); dirty = false; $('error').textContent = ''; $('discard').disabled = true}
-  function pending() {unpin(); CSS.highlights?.delete('codeLink'); colorCode(); queueDraft(); lock(true); $('copy').disabled = !tex.value.trim(); dirty = true; $('discard').disabled = false; $('error').textContent = 'Примени или отмени правки, чтобы вернуться к верхнему полю.'}
+  function pending() {unpin(); CSS.highlights?.delete('codeLink'); colorCode(); queueDraft(); lock(true); $('copy').disabled = !tex.value.trim(); dirty = true; $('discard').disabled = false; $('error').textContent = 'Чтобы вернуться, примени или отмени правки.'}
   tex.oninput = () => {pending(); flushDraft()}
   $('discard').onclick = () => {sync(); flushDraft()}
   function applySource() {
@@ -4865,7 +5146,7 @@
     try {localStorage.setItem(localKey + key, JSON.stringify(value, packAlignment)); volatileData.delete(key); return true}
     catch {volatileData.set(key, value); return false}
   }
-  const storageWarning = 'Не удалось сохранить в браузере. Изменения доступны до закрытия страницы.'
+  const storageWarning = 'Не удалось сохранить данные. Изменения доступны до закрытия страницы.'
   let stylePrefs = {...defaults, ...readLocal('settings', {})}
   const faces = {bodyFace: ['Segoe UI', 'Arial', 'Calibri', 'Cambria', 'Georgia', 'Times New Roman', 'Verdana', 'Consolas'], mathFace: ['Cambria Math', 'Times New Roman', 'Cambria', 'Georgia', 'Arial', 'Calibri', 'Consolas']}
   for (const [id, names] of Object.entries(faces)) {
@@ -4883,6 +5164,7 @@
     html.classList.toggle('noBlocks', !stylePrefs.blocks)
     lightVariables()
     html.classList.toggle('dark', !!stylePrefs.dark)
+    window.chrome?.webview?.postMessage(stylePrefs.dark?'theme:dark':'theme:light')
     $('theme').title = stylePrefs.dark ? 'Включить светлую тему' : 'Включить тёмную тему'
     $('theme').setAttribute('aria-label', $('theme').title)
     for (let id of ['day', 'night']) {
@@ -4904,6 +5186,7 @@
   $('day').onclick = () => {stylePrefs.dark = false; applyPrefs()}
   $('night').onclick = () => {stylePrefs.dark = true; applyPrefs()}
   $('prefs').onclick = () => {
+    renderVisibility()
     $('backupStatus').textContent = editingTemplate ? 'Заверши редактирование шаблона, чтобы восстановить данные. Экспорт включает последнюю сохранённую версию.' : ''
     $('importJSON').disabled = !!editingTemplate
     prefs.showModal()
@@ -5083,7 +5366,7 @@
     flush()
   }
   let personal = new Map()
-  function builtins() {return [...Object.keys(templates), ...functions, ...symbols.keys()]}
+  function builtins() {return [...Object.keys(templates).map(t=>t==='square'?'brackets':t), ...functions, ...symbols.keys()]}
   const reservedCommands = new Set([...builtins(), ...'mathbb text bar lceil rceil lfloor rfloor langle rangle lVert rVert Vert dfrac tfrac displaystyle limits textstyle left right begin end pmatrix bmatrix vmatrix aligned textbf textit underline colorbox'.split(' ')].map(n => n.toLowerCase()))
   function validateShortcut(input, rows, id) {
     let v = input.value.trim()
@@ -5183,6 +5466,133 @@
     radicals(entries)
   }
   $('clearHistory').onclick = () => {if (confirm('Удалить все сообщения из истории? Шаблоны сохранятся.')) {resetRemoved(); writeShelf([], 'История очищена')} }
+
+  // Entering from text and erasing the edge symbol is one undo operation.
+  function deleteFormulaEdge(i, direction) {
+    edit(() => {
+      let last = direction < 0
+      active = pos = i
+      root = a = doc[i]
+      p = 0
+      while (a.length) {
+        p = last ? a.length - 1 : 0
+        let item = a[p]
+        if (item?.args?.length) {
+          let next = last ? item.args.findLast(s => s.length) : item.args.find(s => s.length)
+          if (next) { a = next; continue }
+        }
+        if (item?.t === 'text' && item.value) {
+          let chars = Array.from(item.value)
+          if (last) chars.pop(); else chars.shift()
+          if (chars.length) { item.value = chars.join(''); if (last) p++; break }
+        }
+        if (last && /^[\uDC00-\uDFFF]$/.test(item) && /^[\uD800-\uDBFF]$/.test(a[p-1])) p--
+        let pair = /^[\uD800-\uDBFF]$/.test(a[p]) && /^[\uDC00-\uDFFF]$/.test(a[p+1])
+        a.splice(p, pair ? 2 : 1)
+        break
+      }
+    })
+  }
+
+  function deleteFromEditor(direction, whole = false) {
+    if (active >= 0) {
+      if (rangeMath()) return edit(dropMath)
+      if (whole || !root.length) {
+        return edit(() => {
+          pos = active; doc.splice(active, 1)
+          active = -1; root = a = []; p = 0
+        })
+      }
+      if (direction < 0) erase()
+      else if (p < a.length) edit(() => a.splice(p, 1))
+      return
+    }
+    const [x,y] = selection()
+    if (x !== y) return edit(() => replace(x, y, ''))
+    const i = direction < 0 ? x - 1 : x
+    if (Array.isArray(doc[i])) {
+      if (whole) return edit(() => replace(i, i + 1, ''))
+      return deleteFormulaEdge(i, direction)
+    }
+    if (whole) return deleteWord(direction)
+    if (direction < 0 && ['()', '[]', '{}', '||'].includes(String(doc[x-1]) + doc[x]))
+      return edit(() => replace(x - 1, x + 1, ''))
+    remove(direction)
+  }
+
+  // Text positions are UTF-16 offsets. Word traversal stops at formulas and line breaks.
+  const words = new Intl.Segmenter('ru', {granularity: 'word'})
+  function deleteWord(direction) {
+    let [x, y] = selection()
+    if (x === y) {
+      let left = direction < 0, i = x, parts = []
+      while (left ? i > 0 : i < doc.length) {
+        let n = doc[left ? --i : i++]
+        if (Array.isArray(n)) break
+        let ch = n.ch ?? n
+        if (ch === '\n') {
+          if (!parts.length) parts.push(ch)
+          break
+        }
+        parts.push(ch)
+      }
+      if (!parts.length) return
+      if (left) parts.reverse()
+      let text = parts.join(''), segments = words.segment(text)
+      let edge = left ? text.trimEnd().length : text.length - text.trimStart().length
+      let run = segments.containing(left ? edge - 1 : edge)
+      if (left) x -= text.length - (run?.index ?? 0)
+      else {
+        let end = run ? run.index + run.segment.length : text.length
+        if (edge === 0) end += text.slice(end).match(/^\s*/u)[0].length
+        y += end
+      }
+    }
+    if (x !== y) edit(() => replace(x, y, ''))
+  }
+
+  const desktop = window.chrome?.webview
+  function setFocusMode(enabled) {
+    document.body.classList.toggle('concentration',enabled)
+    requestAnimationFrame(() => {
+      radicals(); scrollCode()
+      if (dirty) return
+      if (active >= 0) f.querySelector('.caret')?.scrollIntoView({block:'nearest'})
+      else if (getSelection().rangeCount && f.contains(getSelection().anchorNode)) revealText()
+    })
+  }
+  if (desktop) {
+    const controls = ['rememberWindow','pinWindow']
+    desktop.addEventListener('message', e => {
+      let message = e.data
+      if (message.startsWith('options:')) {
+        controls.forEach((name,i) => $(name).checked = message[8+i] === '1')
+        $('desktopPrefs').hidden = false
+      } else if (message === 'focus:on' || message === 'focus:off') {
+        setFocusMode(message === 'focus:on')
+      } else if (message.startsWith('status:')) $('status').textContent = message.slice(7)
+    })
+    controls.forEach(name => $(name).onchange = () => desktop.postMessage('options:' + controls.map(id => +$(id).checked).join('')))
+    desktop.postMessage('ready')
+  } else {
+    document.addEventListener('fullscreenchange',()=>setFocusMode(!!document.fullscreenElement))
+  }
+  document.addEventListener('keydown',e=>{
+    if (e.altKey || e.metaKey || e.isComposing || document.querySelector('dialog[open]')) return
+    let compact = e.ctrlKey && e.shiftKey && e.code === 'KeyF'
+    let full = !e.ctrlKey && !e.shiftKey && e.key === 'F11'
+    if (!compact && !full) return
+    e.preventDefault(); e.stopImmediatePropagation()
+    if (e.repeat) return
+    dismiss()
+    if (compact) {
+      document.body.classList.toggle('compact')
+      if (!dirty) f.scrollIntoView({block:'nearest'})
+    } else if (desktop) desktop.postMessage('fullscreen')
+    else if (document.fullscreenElement) document.exitFullscreen()
+    else document.documentElement.requestFullscreen().catch(()=>{})
+  },true)
+
   async function copy() {
     let target = document.activeElement, out = $('tex'), value = out.value
     if (!value.trim()) return
@@ -5195,6 +5605,7 @@
     }
     if (!shelf.open && !prefs.open) target.focus({preventScroll: true})
     $('status').textContent = record(items) ? 'Скопировано ✓' : storageWarning
+
   }
 
 
@@ -5202,7 +5613,16 @@
   $('undo').onclick = () => restore(back, ahead); $('redo').onclick = () => restore(ahead, back)
   $('clear').onclick = () => edit(() => {doc = []; pos = p = 0; root = a = []; active = -1})
   $('copy').onclick = copy
-  f.onbeforeinput = e => {e.preventDefault(); let t = e.inputType; if (t === 'insertText' && e.data) {if (active < 0) textEntry(e.data); else type(e.data)} else if (t.startsWith('delete')) {if (active >= 0) erase(); else remove(t.endsWith('Backward') ? -1 : 1)} }
+  f.onbeforeinput = e => {
+    e.preventDefault()
+    let t = e.inputType
+    if (t === 'insertText' && e.data) {
+      if (active < 0) textEntry(e.data); else type(e.data)
+    } else if (t.startsWith('delete')) {
+      deleteFromEditor(t.endsWith('Backward') ? -1 : 1, t === 'deleteWordBackward' || t === 'deleteWordForward')
+    }
+  }
+
   f.ondrop = e => e.preventDefault()
   for (let b of document.querySelectorAll('dialog .dialogTop .close')) {
     b.title = 'Закрыть · Esc'
@@ -5252,7 +5672,7 @@
       previousDraft = data
     } catch {
       needsDraft = true
-      $('status').textContent = 'Черновик не сохранён. Проверь доступ к хранилищу браузера.'
+      $('status').textContent = 'Черновик не сохранён. Проверь доступ к папке Data.'
     }
   }
   function bootDraft() {
@@ -5290,12 +5710,15 @@
 
   document.onkeydown = e => {
     if (D.open || guide.open || shelf.open || prefs.open) return; let k = e.key; if (e.target === tex) {if (e.ctrlKey && k === 'Enter') {e.preventDefault(); applySource()} return }
-    if (e.ctrlKey && k === 'Enter') {e.preventDefault(); dismiss(); copy(); return }
+    if (e.ctrlKey && k === 'Enter') {e.preventDefault(); dismiss(); if (!e.repeat) copy(); return }
     if (e.target !== f || e.altKey || e.isComposing) return
     if (!['ArrowUp', 'ArrowDown'].includes(k)) verticalGoal = null
     if (!e.shiftKey && command === null) {
       if ((k === 'ArrowLeft' || k === 'ArrowRight') && horizontal(k === 'ArrowLeft' ? -1 : 1, e.ctrlKey)) {e.preventDefault(); return }
       if (!e.ctrlKey && (k === 'ArrowUp' || k === 'ArrowDown')) {e.preventDefault(); vertical(k === 'ArrowUp' ? -1 : 1); return }
+    }
+    if (e.ctrlKey && !e.shiftKey && (k === 'Backspace' || k === 'Delete')) {
+      e.preventDefault(); dismiss(); deleteFromEditor(k === 'Backspace' ? -1 : 1, true); return
     }
     if (e.ctrlKey) {dismiss(); let action = {KeyZ: e.shiftKey ? $('redo').onclick : $('undo').onclick, KeyY: $('redo').onclick, KeyM: () => {if (active < 0) $('mode').onclick()}}[e.code]; if (action) {e.preventDefault(); action()} else if (e.code === 'KeyA' && active >= 0) {e.preventDefault(); selectWhole()}; return }
     if (active >= 0 || command !== null) k = physical(e)
@@ -5309,7 +5732,7 @@
     }
     if (active < 0) {
       if (k === '/' && active < 0 && selection()[0] !== selection()[1]) {e.preventDefault(); enter('frac', 2); return }
-      if (k === 'Backspace' || k === 'Delete') {e.preventDefault(); let [x, y] = selection(); if (k === 'Backspace' && x === y && ['()', '[]', '{}', '||'].includes(String(doc[x - 1]) + doc[x])) edit(() => replace(x - 1, x + 1, '')); else remove(k === 'Backspace' ? -1 : 1)}
+      if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); deleteFromEditor(k === 'Backspace' ? -1 : 1) }
       else if (k === '^' || k === '_') {e.preventDefault(); let [x, y] = selection(); save(); start(); if (x === y && x && typeof doc[x - 1] === 'string' && /[\p{L}\d]/u.test(doc[x - 1])) {root.push(doc[x - 1]); doc.splice(--active, 1); pos = active; p = 1} enter(k === '^' ? 'sup' : 'sub', 2, 1, true); back.splice(-1, 1); draw()}
       return
     }
@@ -5318,11 +5741,11 @@
     if (k.startsWith('Arrow') || ['Tab', 'Home', 'End'].includes(k)) mark = null
     if (k === 'Escape') {e.preventDefault(); leave(); return }
     if (k === ' ') {e.preventDefault(); type(' '); return }
-    let action = {ArrowLeft: () => step(-1), ArrowRight: () => step(1), Tab: () => tab(e.shiftKey ? -1 : 1), Home: () => {p = 0; draw()}, End: () => {p = a.length; draw()}, Backspace: erase, Delete: () => {if (p < a.length) edit(() => a.splice(p, 1))}, '/': () => enter('frac', 2, 1, true), '^': () => enter('sup', 2, 1, true), '_': () => enter('sub', 2, 1, true)}[k];
+    let action = {ArrowLeft: () => step(-1), ArrowRight: () => step(1), Tab: () => tab(e.shiftKey ? -1 : 1), Home: () => {p = 0; draw()}, End: () => {p = a.length; draw()}, Backspace: () => deleteFromEditor(-1), Delete: () => deleteFromEditor(1), '/': () => enter('frac', 2, 1, true), '^': () => enter('sup', 2, 1, true), '_': () => enter('sub', 2, 1, true)}[k];
     if (!action && !e.ctrlKey && k.length === 1) action = () => type(k); if (action) {e.preventDefault(); action()}
   }
   // Portable data format. Only editor records are transferred.
-  const release = '1.0', restoreBox = $('restoreBox')
+  const release = '1.4', restoreBox = $('restoreBox')
   const sections = {templates: 'Шаблоны', history: 'История сообщений', settings: 'Оформление', panels: 'Панели инструментов', sizes: 'Высота полей', draft: 'Черновик'}
   const jsonData = v => JSON.stringify(v, packAlignment)
   function buildBackup() {
@@ -5330,7 +5753,7 @@
     return {
       format: 'Formula', schema: 1, version: release, created: new Date().toISOString(), data: {
         templates: getRows('templates'), history: getRows('history'), settings: {...stylePrefs},
-        panels: {order: panels.map(g => g.id), folded: [...folded]},
+        panels: {order: panels.map(g => g.id), folded: [...folded], hidden:[...hiddenPanels], custom:myTools.slice(),name:panelName},
         sizes: {field: parseFloat(f.style.height) || f.offsetHeight, code: parseFloat(tex.style.height) || 90}, draft
       }
     }
@@ -5400,8 +5823,15 @@
       else if (faces[key]) check(faces[key].includes(v))
       else {let range = $('font' + key); check(Number.isFinite(v) && v >= +range.min && v <= +range.max)}
     }
-    for (let ids of [groups.order, groups.folded]) check(Array.isArray(ids) && new Set(ids).size === ids.length && ids.every(id => panels.some(g => g.id === id)))
-    check(groups.order.length === panels.length)
+    groups.name ??= defaultName
+    check(typeof groups.name==='string' && groups.name.length<=nameField.maxLength)
+    groups.custom ??= []
+    groups.hidden ??= []
+    check(validToolList(groups.custom))
+    let allowed=standardGroups.map(g=>g.id)
+    if(groups.custom.length) allowed.push('customPanel')
+    for (let ids of [groups.order,groups.folded,groups.hidden]) check(Array.isArray(ids) && new Set(ids).size===ids.length && ids.every(id=>allowed.includes(id)))
+    check(groups.order.length === allowed.length)
     check(integer(sizes.field, 96, 100000) && integer(sizes.code, 60, 100000))
     if (draft !== null) {
       checkItems(draft.doc)
@@ -5472,7 +5902,7 @@
     try {
       let parsed = parseBackup(await file.text())
       if (prefs.open) previewBackup(parsed)
-    } catch {$('backupStatus').textContent = 'Файл повреждён или не соответствует формату резервной копии Formula 1.0. Данные не изменены.'}
+    } catch {$('backupStatus').textContent = 'Файл повреждён или не соответствует формату резервной копии Formula 1.4. Данные не изменены.'}
   }
   for (let button of restoreBox.querySelectorAll('.close')) button.onclick = () => restoreBox.close()
   restoreBox.onclose = () => {if (!restoreBox.open) {incomingFile = null; $('categories').replaceChildren()} }
@@ -5507,6 +5937,7 @@
       if (k === 'panels') {
         changes.set(groupOrderKey, jsonData(d.panels.order))
         changes.set(panelStateKey, jsonData(d.panels.folded))
+        changes.set(panelConfigKey,jsonData({hidden:d.panels.hidden,custom:d.panels.custom,name:d.panels.name}))
       } else if (k === 'sizes') {
         changes.set(heightKey, String(d.sizes.field)); changes.set(localKey + 'codeHeight', String(d.sizes.code))
       } else {
@@ -5518,7 +5949,7 @@
     try {ok = storeImport(changes)} catch {
       $('restoreError').textContent = 'Ошибка хранилища. Не удалось полностью отменить изменения.'; return
     }
-    if (!ok) {$('restoreError').textContent = 'Не удалось сохранить данные. Проверь доступ и свободное место в хранилище браузера. Изменения отменены.'; return }
+    if (!ok) {$('restoreError').textContent = 'Не удалось сохранить данные. Проверь доступ и свободное место в папке Data. Изменения отменены.'; return }
     for (let k of selected) volatileData.delete(k)
     if (selected.includes('settings')) {stylePrefs = {...d.settings}; applyPrefs(false)}
     if (selected.includes('sizes')) {
@@ -5526,7 +5957,7 @@
       f.style.height = d.sizes.field + 'px'; tex.style.height = d.sizes.code + 'px'
     }
     if (selected.includes('panels')) {
-      folded = new Set(d.panels.folded); restoreGroupOrder(); refreshGroups()
+      folded = new Set(d.panels.folded); setPanels(d.panels.custom,d.panels.hidden,d.panels.name); restoreGroupOrder(); refreshGroups()
     }
     if (selected.includes('draft')) {
       clearTimeout(saveTimer); needsDraft = false; booting = true
