@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy"
   content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Formula 1.0</title>
@@ -372,10 +373,6 @@
   }
 
   @media(max-width:370px) {
-    #basic button {
-      flex-basis: 17%
-    }
-
     #algebra button {
       flex-basis: 18%
     }
@@ -3002,6 +2999,36 @@
     gap: 8px;
     justify-content: flex-end
   }
+
+  /* Keep the twelve basic tools in complete rows on smaller screens. */
+  #basic:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  @media (max-width: 459px),
+  (min-width: 541px) and (max-width: 570px) {
+    #basic:not([hidden]) {
+      grid-template-columns: repeat(6, minmax(0, 1fr))
+    }
+  }
+
+  @media (max-width: 540px) and (pointer: coarse) {
+    #keys .strip button {
+      min-height: 34px
+    }
+
+    .fold {
+      min-height: 30px
+    }
+
+    #tex,
+    #editTitle,
+    #store input,
+    #store select {
+      font-size: 16px
+    }
+  }
 </style>
 <main>
   <header>
@@ -3133,7 +3160,7 @@
     <div id="pages" tabindex="0">
       <div data-title="Начало">
         <h2>Для чего нужен редактор</h2>
-        <p>Здесь можно писать условия задачи или решения с пояснениями. Набирай текст и формулы в одном поле. При
+        <p>Здесь можно писать условия задач или решения с пояснениями. Набирай текст и формулы в одном поле. При
           копировании редактор автоматически переведёт формулы в LaTeX и сохранит текст и переносы строк.</p>
         <h3>Как вставить формулу</h3>
         <p>Начни с обычного текста. В месте, где нужна формула, нажми <bdi>+ Формула</bdi> или <kbd>Ctrl + M</kbd>.
@@ -3183,7 +3210,8 @@
           QWERTY. Например, клавиши <code>ч</code> и <code>н</code> дадут <code>x</code> и <code>y</code>. Для заглавных
           букв удерживай Shift. Пробел добавляет интервал внутри формулы. Чтобы вернуться к обычному тексту, нажми
           <kbd>Esc</kbd> или выйди стрелкой за край формулы. Стрелка ← в начале переводит курсор перед формулой, → в
-          конце — после неё. Внутри дроби или индекса стрелки сначала выводят из вложенного поля.</p>
+          конце — после неё. Внутри дроби или индекса стрелки сначала выводят из вложенного поля.
+        </p>
         <p>Раскладка Windows остаётся прежней. Преобразование действует при наборе с физической клавиатуры в формуле и в
           подсказках команд. Вставленный текст и код в нижней панели остаются без изменений.</p>
         <h3>Сочетания символов</h3>
@@ -3260,7 +3288,8 @@
           он остаётся обычным знаком. В формуле редактор преобразует его в команду LaTeX. Наведи указатель на кнопку,
           чтобы увидеть команду.</p>
         <p>Кванторы ∀, ∃ и ∄ находятся в «Логике», знаки ≠, ≡ и ⊥ — в «Операциях». Для ⊥ подходят обе команды —
-          <code>\bot</code> и <code>\perp</code>.</p>
+          <code>\bot</code> и <code>\perp</code>.
+        </p>
         <h3>Дроби, корни и индексы</h3>
         <p>Выдели фрагмент и нажми <kbd>/</kbd> или кнопку дроби. Выделение станет числителем. Без выделения в формуле
           редактор берёт ближайшее произведение, например <code>2xy</code>. Чтобы обернуть выражение, выдели его и
@@ -3279,7 +3308,8 @@
           основания сразу нажми <kbd>Tab</kbd>. Пример — <code>\log_{2} 8</code>.</p>
         <p>Нажми <bdi>lim</bdi>, введи условие под знаком предела и нажми <kbd>Tab</kbd>. Введи выражение справа.
           Стрелку → можно набрать как <code>-&gt;</code> в формуле или выбрать в группе «Логика». Пример —
-          <code>\lim_{x\to 0}\frac{\sin x}{x}</code>.</p>
+          <code>\lim_{x\to 0}\frac{\sin x}{x}</code>.
+        </p>
         <h3>Суммы, произведения и интегралы</h3>
         <p>Нажми ∑, ∏ или ∫. Сначала введи нижний предел, затем <kbd>Tab</kbd>, верхний предел и снова <kbd>Tab</kbd>.
           Теперь вводи выражение справа от знака.</p>
@@ -3289,7 +3319,13 @@
           Ближайшая пара подсвечивается синим. Для модуля используй <code>|</code> с обеих сторон.</p>
         <p>Чтобы обернуть фрагмент, выдели его мышью или сочетанием Shift со стрелками и нажми открывающую скобку. В
           формуле также можно нажать кнопку корня, нормы или вектора. Например, выдели <code>a+b</code> и нажми
-          <code>(</code>, затем <code>^2</code>.</p>
+          <code>(</code>, затем <code>^2</code>.
+        </p>
+        <p>В конце раздела «Основные» нажми ⌈x⌉ для округления вверх или ⌊x⌋ для округления вниз.
+          Можно сначала выделить выражение или ввести команду <code>\ceil</code> либо <code>\floor</code>.
+          Например, ⌈−1,2⌉ = −1, а ⌊−1,2⌋ = −2. В LaTeX используются пары
+          <code>\lceil</code> и <code>\rceil</code>, <code>\lfloor</code> и <code>\rfloor</code>.
+        </p>
         <h3>Алгебра и функции</h3>
         <table>
           <tr>
@@ -3343,7 +3379,8 @@
         <h3>Матрицы</h3>
         <p>Нажми «Матрица», выбери от 1 до 10 строк и столбцов и вид скобок. После вставки переходи по ячейкам с помощью
           <kbd>Tab</kbd> и <kbd>Shift + Tab</kbd>, по строкам — стрелками ↑ и ↓. Щелчок по ячейке сразу переводит в неё
-          курсор.</p>
+          курсор.
+        </p>
       </div>
       <div data-title="Шаблоны и история" hidden>
         <h2>Шаблоны</h2>
@@ -3425,7 +3462,8 @@
         <pre>\sum_{i=1}^{n}\frac{x_i}{n}</pre>
         <h3>Сообщение</h3>
         <p>Редактор ищет команды LaTeX в тексте. Чтобы точно указать границы выражения, используй <code>\(…\)</code>,
-          <code>\[…\]</code>, <code>$…$</code> или <code>$$…$$</code>.</p>
+          <code>\[…\]</code>, <code>$…$</code> или <code>$$…$$</code>.
+        </p>
         <pre>Пусть \(x\in\mathbb{R}\). Докажи, что \(x^2\geq 0\).</pre>
         <p>Команды, скобки, числа и операции выделены цветом. Потяни полоску под кодом, чтобы изменить высоту. Она
           сохраняется отдельно. Двойной щелчок вернёт исходную высоту.</p>
@@ -3435,14 +3473,16 @@
           применении или отмене правок.</p>
         <p>Оформление обычного текста передаётся командами <code>\textbf</code>, <code>\textit</code>,
           <code>\underline</code> и <code>\colorbox</code>. Для цвета в документе LaTeX нужен пакет xcolor. В чате такие
-          команды могут отображаться как текст.</p>
+          команды могут отображаться как текст.
+        </p>
         <h3>Применение правок</h3>
         <p>Нажми «Применить ↑» или <kbd>Ctrl + Enter</kbd> в нижнем поле. Код заменит всё содержимое основного поля.
           Пока правки не применены, верхнее поле заблокировано. «Отменить правки» возвращает код исходного сообщения.
         </p>
         <p>Редактор понимает команды панели, базовые функции, дроби, корни, суммы, индексы и матрицы
           <code>matrix</code>, <code>pmatrix</code>, <code>bmatrix</code>, <code>vmatrix</code>. Поддержка LaTeX
-          частичная. Если появилась ошибка, проверь команду и парные скобки возле указанной позиции.</p>
+          частичная. Если появилась ошибка, проверь команду и парные скобки возле указанной позиции.
+        </p>
       </div>
       <div data-title="Клавиши" hidden>
         <h2>Горячие клавиши</h2>
@@ -3689,8 +3729,8 @@
   $('exitInsert').onclick = $('cancel').onclick = () => D.close(); $('add').onclick = () => {let t = D.dataset.form; D.close(); f.focus(); enter(t === 'matrix' ? $('br').value : 'cases', +$('rows').value, t === 'matrix' ? +$('cols').value : t === 'cases' ? 2 : 1)}
   const pairs = {par: '()', abs: '||', pmatrix: '()', bmatrix: '[]', vmatrix: '||', matrix: ''}, big = {sum: '∑', int: '∫', prod: '∏', bigcup: '⋃', bigcap: '⋂', bigoplus: '⨁'}
 
-  const fences = {par: '()', square: '[]', brace: '{}', abs: '||', norm: '‖‖', inner: '⟨⟩'}
-  const delimiters = {par: ['(', ')'], square: ['[', ']'], brace: ['\\{', '\\}'], abs: ['|', '|'], norm: ['\\lVert ', '\\rVert '], inner: ['\\langle ', '\\rangle ']}
+  const fences = {par: '()', square: '[]', brace: '{}', abs: '||', norm: '‖‖', inner: '⟨⟩', ceil: '⌈⌉', floor: '⌊⌋'}
+  const delimiters = {par: ['(', ')'], square: ['[', ']'], brace: ['\\{', '\\}'], abs: ['|', '|'], norm: ['\\lVert ', '\\rVert '], inner: ['\\langle ', '\\rangle '], ceil: ['\\lceil ', '\\rceil '], floor: ['\\lfloor ', '\\rfloor ']}
   const accents = {vec: '→', overline: '¯', hat: '^'}
   const functions = ['sin', 'cos', 'tan', 'cot', 'ln', 'exp', 'max', 'min', 'det', 'arctan', 'arcsin', 'arccos']
   const templates = {
@@ -3698,7 +3738,7 @@
     frac: ['a⁄b', 'Дробь', 2], sup: ['xⁿ', 'Степень', 2], sub: ['xₙ', 'Индекс', 2], sqrt: ['√', 'Квадратный корень'], root: ['ⁿ√x', 'Корень произвольной степени', 2], sum: ['∑', 'Сумма', 2], prod: ['∏', 'Произведение', 2], int: ['∫', 'Интеграл', 2], lim: ['lim', 'Предел'], log: ['log', 'Логарифм'],
     vec: ['v⃗', 'Вектор'], overline: ['z̅', 'Черта сверху'], hat: ['x̂', 'Шляпка'], norm: ['‖x‖', 'Норма'], inner: ['⟨x,y⟩', 'Скалярное произведение'], binom: ['(ⁿₖ)', 'Биномиальный коэффициент', 2], both: ['xᵢⁿ', 'Два индекса', 3],
     bigcup: ['⋃', 'Объединение семейства', 2], bigcap: ['⋂', 'Пересечение семейства', 2], bigoplus: ['⨁', 'Прямая сумма', 2],
-    par: ['(x)', 'Круглые скобки'], square: ['[x]', 'Квадратные скобки'], brace: ['{x}', 'Фигурные скобки'], abs: ['|x|', 'Модуль'], cases: ['По частям', 'Кусочная функция'], system: ['Система', 'Система уравнений'], matrix: ['Матрица', 'Вставить матрицу']
+    par: ['(x)', 'Круглые скобки'], square: ['[x]', 'Квадратные скобки'], brace: ['{x}', 'Фигурные скобки'], abs: ['|x|', 'Модуль'], ceil: ['⌈x⌉', 'Округление вверх'], floor: ['⌊x⌋', 'Округление вниз'], cases: ['По частям', 'Кусочная функция'], system: ['Система', 'Система уравнений'], matrix: ['Матрица', 'Вставить матрицу']
   }
   function make(t, args) {return {t, args, c: 1, r: args.length}}
   function insertFunction(name) {
@@ -3758,7 +3798,7 @@
       if (t === 'matrix') b.id = 'mat'
     }
   }
-  toolLine('basic', 'Основные', 'frac sup sub both root binom par square brace abs')
+  toolLine('basic', 'Основные', 'frac sup sub both root binom par square brace abs ceil floor')
   toolLine('algebra', 'Алгебра', 'vec overline hat norm inner det underbrace xrightarrow matrix system')
   toolLine('functions', 'Функции', 'log ln exp sin cos tan cot arcsin arccos arctan min max cases')
   toolLine('bounds', 'Знаки', 'sum prod int lim bigcup bigcap bigoplus')
@@ -3967,8 +4007,8 @@
   }
   document.addEventListener('selectionchange', highlightText)
   function pairKey(k) {
-    let open = {'(': 'par', '[': 'square', '{': 'brace', '|': 'abs', '⟨': 'inner', '‖': 'norm'}[k]
-    if (!open && ![')', ']', '}', '⟩', '‖'].includes(k)) return false
+    let open = {'(': 'par', '[': 'square', '{': 'brace', '|': 'abs', '⟨': 'inner', '‖': 'norm', '⌈': 'ceil', '⌊': 'floor'}[k]
+    if (!open && ![')', ']', '}', '⟩', '‖', '⌉', '⌋'].includes(k)) return false
     if (active < 0) {
       let [x, y] = selection()
       if (x === y && doc[x] === k && (!open || k === '|')) {pos = x + 1; caret(pos); return true}
@@ -4126,6 +4166,11 @@
       if (cmd === 'binom') return [block('binom', [arg(), arg()])]
       if (cmd === 'bar') cmd = 'overline'
       if (Object.hasOwn(accents, cmd)) return [block(cmd, [arg()])]
+      if (cmd === 'lceil' || cmd === 'lfloor') {
+        let t = cmd.slice(1), end = delimiters[t][1].trim(), body = seq(end)
+        need(end)
+        return [block(t, [body])]
+      }
       if (['langle', 'lVert', 'lvert', 'Vert', '|'].includes(cmd)) {let end = bs + ({langle: 'rangle', lVert: 'rVert', lvert: 'rvert'}[cmd] || cmd), t = cmd === 'langle' ? 'inner' : cmd === 'lvert' ? 'abs' : 'norm', v = seq(end); need(end); return [block(t, [v])]}
       if (['frac', 'dfrac', 'tfrac'].includes(cmd)) return [block('frac', [arg(), arg()])]
       if (cmd === 'sqrt') {skip(); if (take('[')) {let degree = seq(']'); need(']'); return [block('root', [degree, arg()])]} return [block('root', [[], arg()])]}
@@ -5039,7 +5084,7 @@
   }
   let personal = new Map()
   function builtins() {return [...Object.keys(templates), ...functions, ...symbols.keys()]}
-  const reservedCommands = new Set([...builtins(), ...'mathbb text bar langle rangle lVert rVert Vert dfrac tfrac displaystyle limits textstyle left right begin end pmatrix bmatrix vmatrix aligned textbf textit underline colorbox'.split(' ')].map(n => n.toLowerCase()))
+  const reservedCommands = new Set([...builtins(), ...'mathbb text bar lceil rceil lfloor rfloor langle rangle lVert rVert Vert dfrac tfrac displaystyle limits textstyle left right begin end pmatrix bmatrix vmatrix aligned textbf textit underline colorbox'.split(' ')].map(n => n.toLowerCase()))
   function validateShortcut(input, rows, id) {
     let v = input.value.trim()
     if (!v) return ''
