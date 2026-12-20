@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy"
   content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>Formula 1.4</title>
+<title>Formula 1.7</title>
 <style>
   * {
     box-sizing: border-box
@@ -291,21 +291,22 @@
     }
   }
 
-  :is(#Множества, #Логика, #Операции) {
-    container-type: inline-size
-  }
-
-  @container (width < 734px) {
-    #Операции button {flex-basis:calc((100% - 17px)/18)}
-  }
+  :is(#Множества, #Логика, #Операции, #Отношения) {container-type:inline-size}
   @container (width < 503px) {
-    #Логика button {flex-basis:calc((100% - 11px)/12)}
+    :is(#Отношения, #Логика) button {flex-basis:calc((100% - 11px)/12)}
+  }
+  @container (width < 482px) {
+    #Множества button {flex-basis:calc((100% - 11px)/12)}
   }
   @container (width < 419px) {
-    #Множества button {flex-basis:calc((100% - 9px)/10)}
+    #Операции button {flex-basis:calc((100% - 9px)/10)}
   }
-  @container (width < 377px) {
-    #Операции button {flex-basis:calc((100% - 11px)/12)}
+  @container (width < 251px) {
+    :is(#Отношения, #Логика, #Множества) button {flex-basis:calc((100% - 7px)/8)}
+  }
+  #bounds:not([hidden]) {display:grid;grid-template-columns:repeat(16,minmax(0,1fr))}
+  @container (width < 680px) {
+    #bounds:not([hidden]) {grid-template-columns:repeat(8,minmax(0,1fr))}
   }
 
   @container (max-width:384px) {
@@ -904,7 +905,16 @@
     padding-block: max(1px, calc((var(--leading) - 1.25)*0.5em))
   }
 
+  /* Export the MathML baseline through the scrollable wrapper. Scripts must
+     not shift the main row. Offset only the difference in optical heights. */
+  #field .eq:not(.separate) {
+    display: inline-flex;
+    align-items: baseline;
+    vertical-align: calc(.33 * (var(--text) - var(--math)))
+  }
+
   #field .eq math {
+    flex: none;
     margin-block: 0.1em
   }
 
@@ -1635,35 +1645,43 @@
     margin-bottom: 4px
   }
 
-  .cmd {
+  .cmd,
+  #syntax::highlight(tex-cmd) {
     color: #2456c5
   }
 
-  .brc {
+  .brc,
+  #syntax::highlight(tex-brc) {
     color: #8d3ca9
   }
 
-  .num {
+  .num,
+  #syntax::highlight(tex-num) {
     color: #007364
   }
 
-  .op {
+  .op,
+  #syntax::highlight(tex-op) {
     color: #a84412
   }
 
-  .dark .cmd {
+  .dark .cmd,
+  .dark #syntax::highlight(tex-cmd) {
     color: #93bcff
   }
 
-  .dark .brc {
+  .dark .brc,
+  .dark #syntax::highlight(tex-brc) {
     color: #e2a5ff
   }
 
-  .dark .num {
+  .dark .num,
+  .dark #syntax::highlight(tex-num) {
     color: #62dec4
   }
 
-  .dark .op {
+  .dark .op,
+  .dark #syntax::highlight(tex-op) {
     color: #ffaf75
   }
 
@@ -1686,8 +1704,13 @@
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 5px;
-    width: 174px
+    width: max-content;
+    min-width: 174px;
+    max-width: calc(100vw - 12px)
   }
+  #alignMenu #saveFormulaTemplate{margin-top:4px;border-top:1px solid var(--rule);border-radius:0 0 6px 6px}
+  #quickNotice{position:fixed;z-index:60;bottom:20px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 30px);width:max-content;pointer-events:none;font-size:13px;padding:9px 15px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 3px 14px #10274a20;overflow-wrap:anywhere}
+  #quickNotice:empty{display:none}
 
   #alignMenu button {
     display: flex;
@@ -2700,6 +2723,7 @@
   }
 
   :is(#searchTpl, #searchHistory),
+  .renameForm input,
   .editShortcut input {
     font: 13px "Segoe UI", sans-serif;
     color: var(--ink);
@@ -2739,6 +2763,7 @@
     width: 100%
   }
 
+  .renameForm input,
   .editShortcut input {
     flex: 1
   }
@@ -3031,9 +3056,9 @@
   body.concentration #field{flex:1;min-height:0;height:auto!important;padding:clamp(20px,6vh,80px) max(5vw,calc((100vw - 920px)/2))}
   body.concentration.dirty aside{max-height:85dvh;overflow:auto}
   .toolgroup[hidden],#foldAll[hidden]{display:none!important}
-  #customPanel button{flex:0 0 auto;min-width:32px;padding-inline:6px}
-  #customPanel button[data-tool=frac],.toolRow button[data-tool=frac]{font-style:italic}
-  #customPanel button:is([data-tool=system],[data-tool=matrix],[data-tool=cases]){flex-basis:78px}
+  #keys .customTools button{flex:0 0 auto;min-width:32px;padding-inline:6px}
+  #keys .customTools button[data-tool=frac],.toolRow button[data-tool=frac]{font-style:italic}
+  #keys .customTools button:is([data-tool=system],[data-tool=matrix],[data-tool=cases]){flex-basis:78px}
   #panelOptions{margin-top:16px;border-top:1px solid var(--rule);padding-top:14px}
   #panelOptions strong{font-size:14px}
   #visiblePanels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;margin-bottom:12px}
@@ -3045,8 +3070,8 @@
   #removeTools[hidden]{display:none}
   #visiblePanels label{overflow-wrap:anywhere;min-width:0}
   #visiblePanels input{flex-shrink:0}
-  .fold[aria-controls="customPanel"]{white-space:normal;overflow-wrap:anywhere;height:auto;min-height:26px;max-width:100%;min-width:0}
-  .fold[aria-controls="customPanel"]:before{flex:none}
+  .fold[aria-controls^="customPanel"]{white-space:normal;overflow-wrap:anywhere;height:auto;min-height:26px;max-width:100%;min-width:0}
+  .fold[aria-controls^="customPanel"]:before{flex:none}
   #nameLine{display:flex;align-items:center;gap:10px;margin:12px var(--pad) 0;font-size:13px;flex-wrap:wrap}
   #panelName{font:inherit;flex:1 1 130px;min-width:0;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:7px 10px}
   #panelName:focus{outline:2px solid var(--ring)}
@@ -3055,6 +3080,32 @@
   #source #error{flex:1 1 max-content;min-width:0;line-height:1.3}
   #source #error:empty{display:none}
   #source .codeActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-left:auto}
+  #panelOptions .panelHeader{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+  #openTools{display:flex;align-items:center;justify-content:center;gap:9px}
+  #toolbarCount{color:var(--blue);background:var(--tint);border-radius:10px;font:600 12px/19px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;padding:0 7px;white-space:nowrap}
+  #entries .templateName{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+  #entries .templateName span{overflow-wrap:anywhere;min-width:0}
+  #entries .renameForm{display:flex;width:100%;align-items:center;gap:6px;flex-wrap:wrap}
+  #entries .renameForm input{flex:1 1 145px}
+  #entries .renameForm button{flex:none}
+  @media(max-width:460px){#entries .renameForm input{flex-basis:100%}#entries .renameForm{justify-content:flex-end}}
+  #visiblePanels .panelChoice{display:flex;align-items:center;min-width:0;gap:3px;min-height:31px}
+  #visiblePanels .panelChoice label{flex:1;margin:0;min-height:30px;line-height:1.3}
+  #visiblePanels .panelChoice span{overflow-wrap:anywhere;min-width:0}
+  :is(#visiblePanels .editPanel,#entries .renameTemplate){flex:none;display:grid;place-items:center;width:26px;min-width:26px;height:26px;min-height:26px;padding:0;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--muted)}
+  :is(#visiblePanels .editPanel,#entries .renameTemplate):is(:hover,:focus-visible){background:var(--tint);color:var(--blue);border-color:var(--line)}
+  :is(#visiblePanels .editPanel,#entries .renameTemplate) svg{pointer-events:none}
+  #toolbox #removeTools{padding-inline:10px}
+  #toolbox #removeTools:hover{border-color:currentColor}
+  #keys .customTools button.templateTool,#toolbox .toolRow button.templateTool,#keys .customTools button.emptyToolbar{font:500 12px "Segoe UI",sans-serif;max-width:min(180px,100%);min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-inline:8px;color:var(--blue);background:var(--tint)}
+  #picked .templateTool.beforeTool{box-shadow:-3px 0 0 var(--blue)}
+  #picked .templateTool.afterTool{box-shadow:3px 0 0 var(--blue)}
+  #keys .customTools button.templateTool:hover{border-color:var(--blue)}
+  #toolbox .templateCatalog button.templateTool{max-width:min(280px,100%);background:var(--paper);color:var(--ink)}
+  #toolbox .templateCatalog button.templateTool[aria-pressed=true]{color:var(--blue);background:var(--tint)}
+
+  #keys .customTools button.emptyToolbar{background:transparent;color:var(--muted);border-style:dashed}
+  @media(max-width:420px){#toolbox footer{padding-inline:10px;gap:4px}#toolbox footer button{min-width:0;padding-inline:7px}}
   #panelsWarning{font-size:12px;color:var(--muted)}
   #toolbox{width:min(640px,96vw);padding:0;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px}
   #toolbox[open]{display:flex;flex-direction:column;max-height:94dvh}
@@ -3076,10 +3127,360 @@
   #toolbox .toolRow svg{pointer-events:none}
   #toolbox footer{gap:8px}
   @media(max-height:460px){#toolbox p{margin-block:4px}#picked{padding:5px;min-height:46px;margin-bottom:5px}}
+  html:lang(en) #field.empty:before{content:"Type text or insert a formula…"}
+  html:lang(en) #picked:empty:before{content:"Drop buttons here"}
+  #language{min-width:126px}
+  #appearance label[for=language]{margin:0 0 14px}
+  html:lang(en) #guide nav button{white-space:normal}
 </style>
+<template id="englishHelp">
+      <div data-title="Getting started">
+        <h2>What Formula does</h2>
+        <p>Write a problem, a proof or a solution with explanations. Mix text and formulas in the same editor. When you copy the message, Formula converts the math to LaTeX and keeps your text and line breaks.</p>
+        <h3>Insert a formula</h3>
+        <p>Start typing your message. Click <bdi>+ Formula</bdi> or press <kbd>Ctrl + M</kbd> where you need math. A blue background marks the formula you are editing.</p>
+        <h3>Try a fraction</h3>
+        <ol>
+          <li>Type “Calculate ” and press <kbd>Ctrl + M</kbd>.</li>
+          <li>Type <code>1/2</code>. The slash puts 1 in the numerator and moves the cursor to the denominator.</li>
+          <li>Press <kbd>Esc</kbd>, add a space and type “of the sum”.</li>
+          <li>Press <kbd>Ctrl + Enter</kbd> in the editor, then <kbd>Ctrl + V</kbd> in your chat.</li>
+        </ol>
+        <h3>Edit your message</h3>
+        <p>Click a symbol or a field inside a formula to edit it. Click outside the formula to type text. <kbd>Enter</kbd> ends a formula or starts a new line in text. Long lines wrap automatically.</p>
+        <h3>Move between text and math</h3>
+        <p>Press → just before a formula to enter it from the left, or ← just after it to enter from the right. Move past either edge to return to text. Ctrl + → and Ctrl + ← skip a whole formula or take you straight out of it.</p>
+        <p>Use ↑ and ↓ to move between lines, including wrapped lines. In fractions, scripts and matrices, these keys first look for a field above or below the cursor.</p>
+        <h3>Highlighting</h3>
+        <p>Hover over part of a formula to see its structure. Blue shading marks the current structure and a stronger shade marks the active field. The shading stays in the editor.</p>
+        <p>Click next to a letter in a formula or select it to highlight matching variables across formulas. In Settings you can toggle variable highlighting and formula backgrounds separately.</p>
+        <h3>Format text</h3>
+        <p>Select text and right-click to apply bold, italic, underline or a highlight color. Combine styles or click one again to remove it. Clear formatting removes all styles and highlights from the selection. Formulas stay unchanged.</p>
+        <h3>Editor height</h3>
+        <p>Drag the bar below the editor to resize it. Formula remembers the height between sessions. Double-click the bar to reset it. Width follows the window size.</p>
+        <h3>Draft</h3>
+        <p>Formula saves the current message and cursor position locally. Reopen the app to continue. Pending LaTeX changes are restored separately. Clear also clears the draft. Use Templates to keep several messages.</p>
+      </div>
+      <div data-title="Quick input" hidden>
+        <h2>Keyboard layouts and shortcuts</h2>
+        <h3>Latin letters in formulas</h3>
+        <p>With a Russian or Ukrainian keyboard layout, press Ctrl + M and type using the English QWERTY key positions. The keys at X and Y produce x and y. Hold Shift for capitals. Space adds space inside math. Press Esc or move past an outer edge to return to text. In a nested field, arrow keys first leave that field.</p>
+        <p>Your Windows keyboard layout stays the same. This mapping applies to physical keys in math and command suggestions. Pasted text and code typed in the LaTeX panel are unchanged.</p>
+        <h3>Symbol shortcuts</h3>
+        <p>Type <code>:=</code> for ≔. Formula exports <code>\coloneqq</code> and also accepts <code>\coloneq</code>. In a LaTeX document, include <code>\usepackage{mathtools}</code>.</p>
+        <p>Type the characters together in the main editor. Formula replaces them immediately.</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Type</th>
+              <th scope="col">Result</th>
+            </tr>
+          </thead>
+          <tbody id="quickPairs"></tbody>
+        </table>
+
+
+
+        <p>For infinity, type the letter o twice. In plain text this works at the start of a word. In math you can also use <code>\infty</code>.</p>
+        <h3>Command suggestions</h3>
+        <p>Type a backslash <code>\</code> followed by the first letters of a command. Use ↑ and ↓ to choose, then click or press Space, Tab or Enter. Space confirms the command without adding a space. Esc closes the list. Backspace corrects the command name.</p>
+        <p>Your template shortcuts appear here too, with the template name alongside the command. Assign them in Templates.</p>
+        <table>
+          <tr>
+            <th>Command</th>
+            <th>Result</th>
+          </tr>
+          <tr>
+            <td><code>\alpha</code>, <code>\beta</code></td>
+            <td>α, β</td>
+          </tr>
+          <tr>
+            <td><code>\in</code>, <code>\forall</code>, <code>\exists</code></td>
+            <td>∈, ∀, ∃</td>
+          </tr>
+          <tr>
+            <td><code>\R</code>, <code>\N</code>, <code>\Z</code>, <code>\Q</code>, <code>\C</code></td>
+            <td>ℝ, ℕ, ℤ, ℚ, ℂ</td>
+          </tr>
+          <tr>
+            <td><code>\sqrt</code>, <code>\root</code></td>
+            <td>Square root or nth root</td>
+          </tr>
+          <tr>
+            <td><code>\frac</code>, <code>\binom</code></td>
+            <td>Fraction or binomial coefficient</td>
+          </tr>
+          <tr>
+            <td><code>\matrix</code>, <code>\system</code>, <code>\cases</code></td>
+            <td>Matrix, system or piecewise function</td>
+          </tr>
+        </table>
+        <p>Try <code>\frac</code>, Space, <code>1</code>, Tab and <code>2</code>. The LaTeX panel shows <code>\frac{1}{2}</code>. Editor shortcuts expand to full LaTeX when copied.</p>
+      </div>
+      <div data-title="Formulas" hidden>
+        <h2>Symbols and structures</h2>
+        <h3>Organize the toolbar</h3>
+        <p>Click a group name to expand or collapse it. Press <kbd>F8</kbd> to collapse all visible groups to their headings. Press it again to expand them.</p>
+        <p>Drag a heading with your mouse or finger. A blue line marks the new position. Release to move or press Esc to cancel. Collapsed groups can move too. With the keyboard, focus a heading with Tab and press <kbd>Alt + ↑</kbd> or <kbd>Alt + ↓</kbd>.</p>
+        <p>Group order and visibility are saved in the Data folder when it is writable. Backslash commands work even when buttons are hidden.</p>
+        <p>Basics contains fractions, powers, subscripts, roots, binomial coefficients and brackets. Algebra contains vectors, norms, inner products, determinants, labeled underbraces and arrows, matrices and systems. Functions includes logarithms, trigonometry, minima, maxima and piecewise functions. Operators includes ∑, ∏, ∐, ∫, ∮, lim, ⋃, ⋂, ⨁, ∂, ∇, ∞ and ellipses.</p>
+        <p>Operations, Relations, Sets, Logic and Greek insert symbols at the cursor. A symbol stays a character in text and becomes a LaTeX command in math. Hover over a button to see its command.</p>
+        <p>Look for ∀, ∃ and ∄ in Logic, and ≠, ≡ and ⊥ in Relations. Both <code>\bot</code> and <code>\perp</code> insert ⊥.</p>
+        <h3>Fractions, powers and subscripts</h3>
+        <p>Select an expression and press <kbd>/</kbd> or click the fraction button to make it the numerator. With no selection in math, Formula uses the preceding product, such as <code>2xy</code>. Select an expression before choosing a root, absolute value, brackets, logarithm or function to wrap it. For a logarithm, fill in the base.</p>
+        <p>For a longer fraction, click the fraction button, enter the numerator, press Tab and enter the denominator. Tab again moves past the fraction. You can nest roots, powers and other fractions.</p>
+        <p>In math, type <code>x^2</code> or <code>a_i</code>. Press → at the end of the script to return to the baseline. To raise a whole expression to a power, type <code>(x+1)^2</code>.</p>
+        <h3>Nth roots</h3>
+        <p>Click ⁿ√x. For a square root, press Tab immediately. For another root, enter the index before pressing Tab. Type the expression under the radical. Click the radical or press Shift + Tab to return to the index. Tab moves past the root. The cube root of x is <code>\sqrt[3]{x}</code>.</p>
+        <h3>Logarithms and limits</h3>
+        <p>Click log, enter the base, press Tab and type the argument. To omit the base, press Tab immediately. Example <code>\log_{2} 8</code>.</p>
+        <p>Click lim, enter the condition, press Tab and type the expression. Type <code>-&gt;</code> for → or choose it in Logic. Example <code>\lim_{x\to 0}\frac{\sin x}{x}</code>.</p>
+        <h3>Sums, products and integrals</h3>
+        <p>Click ∑, ∏, ∐, ∫ or ∮. Type the lower limit, press Tab, enter the upper limit and press Tab again. Then enter the expression on the right.</p>
+        <p>Logic includes ∃! (unique existence), ↪ (embedding), ↠ (surjection) and □ (end of proof). Use <code>\square</code> for □. Use Relations for order (≼, ≽, ⊑, ⊒), comparisons and divisibility. Operations includes •, ⋄, ⊘, ⊞, ⊟, ⊠, ⋉ and ⋊. Find △, ⊔ and ⊓ in Sets. Type <code>\mid</code> for ∣.</p>
+        <h3>Paired delimiters</h3><p>For square brackets use [x] or <code>\brackets</code>.</p>
+        <p>Type (, [ or { to add the matching closing delimiter. Type the closing character to move past it. In math, delimiters grow with their contents. The nearest pair is highlighted in blue. Use | on both sides for absolute value.</p>
+        <p>Select a passage with the mouse or Shift and the arrow keys, then type an opening delimiter. In math you can also choose a root, norm or vector. Try selecting <code>a+b</code>, typing <code>(</code> and then <code>^2</code>.</p>
+        <p>Use ⌈x⌉ and ⌊x⌋ at the end of Basics to round up and down. Select an expression first or use <code>\ceil</code> or <code>\floor</code>. For example, ⌈−1.2⌉ = −1 and ⌊−1.2⌋ = −2. The LaTeX pairs are <code>\lceil</code> and <code>\rceil</code>, <code>\lfloor</code> and <code>\rfloor</code>.</p>
+        <h3>Algebra and functions</h3>
+        <table>
+          <tr>
+            <th>Input</th>
+            <th>Action</th>
+          </tr>
+          <tr>
+            <td><code>\vec</code>, <code>\overline</code>, <code>\hat</code></td>
+            <td>Place an arrow, bar or hat over an expression.</td>
+          </tr>
+          <tr>
+            <td><code>\norm</code>, <code>\inner</code></td>
+            <td>Norm and inner product. Separate arguments inside angle brackets with a comma.</td>
+          </tr>
+          <tr>
+            <td><code>\both</code></td>
+            <td>Enter the base, subscript and superscript using Tab. You can also type <code>x_i^2</code>.</td>
+          </tr>
+          <tr>
+            <td><code>\binom</code></td>
+            <td>Enter the top number, press Tab and enter the bottom number.</td>
+          </tr>
+          <tr>
+            <td><code>\bigcup</code>, <code>\bigcap</code>, <code>\bigoplus</code></td>
+            <td>Union, intersection and direct sum with limits</td>
+          </tr>
+          <tr>
+            <td><code>\oint_a^b</code>, <code>\coprod_a^b</code></td>
+            <td>Closed contour integral and coproduct with limits</td>
+          </tr>
+          <tr>
+            <td><code>\sin</code>, <code>\cos</code>, <code>\ln</code>, <code>\det</code></td>
+            <td>Insert a function name and type the argument.</td>
+          </tr>
+        </table>
+        <h3>Labeled underbraces and arrows</h3>
+        <p>In Algebra, choose the underbrace. Type the expression or select it first. Press Tab to enter the label. Cyrillic text is supported here. For an arrow, enter the label first, then press Tab.</p>
+        <pre>\underbrace{a+b+c}_{n} \xrightarrow{f} B</pre>
+        <h3>Align formulas</h3>
+        <p>Right-click a formula. Align at = stacks equal signs in one block. For example, <code>a=b+c=d+e=f</code> takes three lines. Center moves the whole block to the middle of the editor. Use either option or both. Check marks show active options. Inline clears both.</p>
+        <p>Use Tab and Shift + Tab between cells, ↑ and ↓ between rows. Ctrl + A in math selects the entire block. Click Align at = again to return to a single line without losing edits. You can also align equations on consecutive lines. Blank lines or intervening text separate groups. Nested equal signs, such as those in sum limits, are ignored.</p>
+        <pre>\begin{aligned}a &amp;= b+c \\ &amp;= d\end{aligned}</pre>
+        <h3>Systems and piecewise functions</h3>
+        <p>Click System or Cases and choose a row count. Enter one equation per row in a system. For a piecewise function, put the expression on the left and the condition on the right. Tab moves forward and Shift + Tab moves back. Both structures export as <code>cases</code>.</p>
+        <h3>Matrices</h3>
+        <p>Click Matrix. Choose 1 to 10 rows and columns and a delimiter style. After insertion, use Tab and Shift + Tab between cells and ↑ and ↓ between rows, or click a cell directly.</p>
+      </div>
+      <div data-title="Templates &amp; history" hidden>
+        <h2>Templates</h2>
+        <p>Type a message or formula. To save part of it, select it before opening Templates. Choose what to save, enter a name and click Save. You can leave fields empty for later.</p>
+        <p>Place the cursor, open Templates and click Insert. This replaces any selection. A single formula goes inside the active formula. A template containing plain text goes after it. Edit each copy independently.</p>
+        <h3>Quick save</h3>
+        <p>Press <kbd>Ctrl + S</kbd> in the main editor to save a new template immediately. A selection takes priority, including part of a formula. With no selection, Formula saves the entire active formula or, if you are in text, the whole message.</p>
+        <p>Right-click a formula and choose <bdi>Save as template</bdi> to save that whole formula, wherever the cursor is. A brief notification shows the automatically assigned name. To rename it, open Templates and click the pencil next to its name. Press Enter to save or Esc to cancel.</p>
+        <h3>Edit a template</h3>
+        <p>Click Edit on a template. Change its name above the editor and edit the content with the usual tools. Save updates the template and keeps its shortcut. Cancel discards changes. Either way, Formula restores your original message and reopens Templates. Save template edits before closing the app.</p>
+        <h3>Search and shortcuts</h3>
+        <p>Search Templates by typing part of a name, message, formula or shortcut. Clear the search to see all entries.</p>
+        <p>When saving, enter an optional shortcut such as <code>\proof</code>. Use 1 to 20 letters from A to Z. The leading backslash is optional here. Names are checked without regard to case. Built-in commands and existing template shortcuts are reserved.</p>
+        <p>In the main editor, type <code>\proof</code> and press Space, Tab or Enter. You can also pick it from the suggestions. Click a shortcut to change it or click + Command to add one. The × beside a shortcut removes it and keeps the template.</p>
+        <p>Delete removes a template immediately. Use Undo deletion in the same position to bring it back before you close Templates.</p>
+        <h3>Message history</h3>
+        <p>Search for part of the text, a formula or LaTeX code. Clear the search box to see the full list.</p>
+        <p>History keeps the last 30 messages copied with Copy all or Ctrl + Enter in the main editor. Ctrl + C and Ctrl + X do not add entries. The newest message appears first. The 31st replaces the oldest.</p>
+        <p>Insert adds a message at the cursor. Open replaces the entire document. Press Ctrl + Z in the editor to undo.</p>
+        <p>Delete removes a message without confirmation. Click Undo deletion before closing History to restore it. Clear history asks for confirmation and permanently deletes all history entries. Templates are kept.</p>
+        <h3>Appearance and language</h3>
+        <p>English is the default on first use. Choose English or Russian in Settings. The language changes immediately and stays on this device. Text, formulas, template names and shortcuts stay as entered. Set fonts and sizes for text and math separately, adjust line spacing or switch themes. The sun or moon button switches themes directly. Reset to defaults restores light mode, Segoe UI at 16 px, Cambria Math at 20 px and 1.75 line spacing. Special math symbols use Cambria Math.</p>
+        <h3>Backup</h3>
+        <p>Click Export JSON in Settings to save templates and commands, history, appearance, toolbar layout, both editor heights and the current draft, including pending LaTeX edits. The file is unencrypted. Store it privately.</p>
+        <p>Click Import JSON, choose a file and select the sections to restore. Merge keeps local templates, skips duplicate IDs and gives local shortcuts priority. Replace existing templates loads only those in the file. Other selected sections are replaced in full. Export a backup first. Restoring a draft resets undo history.</p>
+        <h3>Custom toolbars</h3>
+        <p>Open Settings → Toolbar groups. Use the checkboxes to show or hide groups. The counter on Create toolbar shows how many of the 10 custom toolbars you use. Hidden toolbars still count. Click Create toolbar, give it a name of up to 16 characters or keep the suggested name, and add at least one button.</p>
+        <p>Drag buttons from the catalog to the top area or click to add them. You can choose buttons from hidden groups too. Drag to reorder or use Alt + ← and Alt + →. Click a selected button to remove it, then click Save. Drag a toolbar heading to move it or click the heading to collapse it.</p>
+        <p>Saved templates appear at the top of the catalog. Click a template button in the editor to insert its current contents at the cursor. The button always shows the template name. Hover to see the full name and any assigned command. Editing a template updates every linked toolbar. Deleting it removes those buttons. Undo deletion in Templates to bring them back in their original positions.</p>
+        <p>Click the pencil beside a toolbar in Settings to edit it. To delete a toolbar, click Delete in its editor and confirm. This keeps the templates and other toolbars. When restoring a backup on another device, select both Toolbars and Templates to include all linked buttons.</p>
+        <h3>Where your data is stored</h3>
+        <p>On Windows, the <code>Data</code> folder beside <code>Formula.exe</code> contains the app’s WebView2 profile. This stores drafts, history, templates, toolbars and editor preferences. Anyone with access to this folder may be able to read them.</p>
+        <p>Window settings in <code>Data\window.ini</code> and the interface language are local to this installation. JSON backups exclude them. <code>Data\Editor\index.html</code> is a working copy refreshed on startup.</p>
+        <p>Before updating, export a JSON backup, close the app and replace the application files while keeping <code>Data</code>. On another computer, import the JSON file and select the sections to restore. Keep your backup private.</p>
+      </div>
+      <div data-title="Copying" hidden>
+        <h2>Copy a formula or part of one</h2>
+        <h3>Whole formula</h3>
+        <p>Click inside a formula and press Ctrl + C without selecting anything. Click the destination and press Ctrl + V. In Formula, edit the copy independently. Pasting into an external text field gives you LaTeX.</p>
+        <h3>Part of a formula</h3>
+        <p>Drag across symbols or hold Shift and press ← or →. The selected part is highlighted. Try copying terms from the numerator into the denominator.</p>
+        <p>Moving beyond a nested field can select the entire structure. Check the highlight before cutting. Ctrl + X with no selection inside a formula cuts the whole formula.</p>
+        <h3>Entire message</h3>
+        <p>Copy all copies text, formulas and line breaks. A single formula is copied without delimiters. In mixed text, formulas use <code>\(…\)</code>.</p>
+        <p>To recover something you deleted, return to the main editor and press Ctrl + Z. This also undoes Clear.</p>
+      </div>
+      <div data-title="LaTeX" hidden>
+        <h2>Turn LaTeX into editable math</h2>
+        <p>Expand LaTeX below the resize bar. It contains the code for the entire message. Edit the code or paste your own and click Apply ↑. Formula recognizes both individual formulas and mixed messages.</p>
+        <h3>Single formula</h3>
+        <p>Enter a formula without outer delimiters. You can also type plain text in this field.</p>
+        <pre>\sum_{i=1}^{n}\frac{x_i}{n}</pre>
+        <h3>Mixed message</h3>
+        <p>Formula looks for LaTeX in the text. To mark math explicitly, use <code>\(…\)</code>, <code>\[…\]</code>, <code>$…$</code> or <code>$$…$$</code>.</p>
+        <pre>Let \(x\in\mathbb{R}\). Prove that \(x^2\geq 0\).</pre>
+        <p>Commands, brackets, numbers and operators are color-coded. Drag the bar below the code to resize the panel. Its height is saved separately. Double-click the bar to reset it.</p>
+        <h3>Linked cursors</h3>
+        <p>Open LaTeX and move the cursor in your message. The corresponding code or selection is highlighted. Click a command in the code to locate it in the formula. After you edit the code, apply or discard the changes to resume linking.</p>
+        <p>Text formatting uses <code>\textbf</code>, <code>\textit</code>, <code>\underline</code> and <code>\colorbox</code>. In a LaTeX document, include <code>xcolor</code> for highlighting. Chat apps may display these commands as plain text.</p>
+        <h3>Apply changes</h3>
+        <p>Click Apply ↑ or press Ctrl + Enter in the lower field. This replaces the entire main document. The main editor stays locked while changes are pending. Discard changes restores the original code.</p>
+        <p>Formula supports toolbar commands, common functions, fractions, roots, sums, scripts and the <code>matrix</code>, <code>pmatrix</code>, <code>bmatrix</code> and <code>vmatrix</code> environments. LaTeX support is partial. If you see an error, check the command and matching delimiters near the reported position.</p>
+      </div>
+      <div data-title="Shortcuts" hidden>
+        <h2>Keyboard shortcuts</h2>
+        <h3>Workspace</h3>
+        <table><tr><th>F8</th><td>Collapse or expand all visible groups</td></tr>
+        <tr><th>Ctrl + Shift + F</th><td>Hide or show toolbars</td></tr>
+        <tr><th>F11</th><td>Toggle full-screen focus mode</td></tr></table>
+        <p>In Settings on Windows, you can remember window size and position or keep the window on top.</p>
+        <h3>Main editor</h3>
+        <table>
+          <tr><th>Ctrl + S</th><td>Save the selection, active formula or entire message as a new template, in that order of priority.</td></tr>
+          <tr>
+            <th>Backspace / Delete</th><td>Backspace just after a formula enters it and deletes its last symbol. Delete just before it enters and deletes its first symbol.</td>
+          </tr>
+          <tr>
+            <th>Ctrl + Backspace / Ctrl + Delete</th><td>Delete the word or formula on the left or right. Inside math, delete the entire formula. A selection takes priority.</td>
+          </tr><tr>
+            <th>Ctrl + M</th>
+            <td>Start a formula in text</td>
+          </tr>
+          <tr>
+            <th>Enter</th>
+            <td>Finish the formula and continue on the right. In text, start a new line.</td>
+          </tr>
+          <tr>
+            <th>Ctrl + Enter</th>
+            <td>Copy the whole message</td>
+          </tr>
+          <tr>
+            <th>Ctrl + C, X, V</th>
+            <td>Copy, cut, paste</td>
+          </tr>
+          <tr>
+            <th>Ctrl + Z</th>
+            <td>Undo</td>
+          </tr>
+          <tr>
+            <th>Ctrl + Y or Ctrl + Shift + Z</th>
+            <td>Redo</td>
+          </tr>
+        </table>
+        <h3>Command suggestions</h3>
+        <table>
+          <tr>
+            <th>\</th>
+            <td>Start a command</td>
+          </tr>
+          <tr>
+            <th>↑ or ↓</th>
+            <td>Move through the list</td>
+          </tr>
+          <tr>
+            <th>Space, Tab or Enter</th>
+            <td>Insert the selected symbol or template</td>
+          </tr>
+          <tr>
+            <th>Esc</th>
+            <td>Close suggestions</td>
+          </tr>
+        </table>
+        <h3>Inside a formula</h3>
+        <table>
+          <tr>
+            <th>/ &nbsp; ^ &nbsp; _</th>
+            <td>Fraction, superscript, subscript</td>
+          </tr>
+          <tr>
+            <th>← or →</th>
+            <td>Move one position</td>
+          </tr>
+          <tr>
+            <th>Ctrl + ← or →</th>
+            <td>Leave the formula or skip an adjacent formula</td>
+          </tr>
+          <tr>
+            <th>↑ or ↓</th>
+            <td>Move between fields or lines</td>
+          </tr>
+          <tr>
+            <th>Tab or Shift + Tab</th>
+            <td>Next or previous field</td>
+          </tr>
+          <tr>
+            <th>Home or End</th>
+            <td>Start or end of the current field</td>
+          </tr>
+          <tr>
+            <th>Shift + ← or →</th>
+            <td>Extend or shrink the selection</td>
+          </tr>
+          <tr>
+            <th>Shift + Home or End</th>
+            <td>Select to the start or end of the field</td>
+          </tr>
+          <tr>
+            <th>Ctrl + A</th>
+            <td>Select the active formula</td>
+          </tr>
+          <tr>
+            <th>Backspace or Delete</th>
+            <td>Delete the previous or next item, or delete the selection</td>
+          </tr>
+          <tr>
+            <th>Space</th>
+            <td>Insert space within a formula. LaTeX uses <code>\,</code>.</td>
+          </tr>
+          <tr>
+            <th>Esc</th>
+            <td>Continue in text after the formula</td>
+          </tr>
+          <tr>
+            <th>← at the start or → at the end</th>
+            <td>Exit on the corresponding side</td>
+          </tr>
+        </table>
+        <h3>LaTeX panel and help</h3>
+        <table>
+          <tr>
+            <th>Ctrl + Enter</th>
+            <td>Apply changes in the LaTeX panel</td>
+          </tr>
+          <tr>
+            <th>Esc</th>
+            <td>Close Help or the matrix dialog</td>
+          </tr>
+        </table>
+      </div>
+</template>
 <main>
   <header>
-    <div id="forms"><button id="mode" title="Ctrl + M">+ Формула</button><button id="foldAll">Свернуть все</button>
+    <div id="forms"><button id="mode" title="Ctrl + M">+ Формула</button><button id="foldAll" aria-keyshortcuts="F8">Свернуть все</button>
     </div><i></i><button id="undo" title="Отменить · Ctrl + Z" aria-label="Отменить"><svg aria-hidden="true"
         viewBox="0 0 24 24">
         <path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3" />
@@ -3137,6 +3538,7 @@
     <div class="dialogTop"><strong id="appearanceTitle">Настройки</strong><i></i><button class="close"
         aria-label="Закрыть настройки">✕</button></div>
     <div class="settingBody">
+      <label for="language">Язык интерфейса<select id="language"><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select></label>
       <div class="themeRow"><span>Тема</span><button id="day">Светлая</button><button id="night">Тёмная</button></div>
       <label>Шрифт текста<select id="bodyFace"></select></label>
       <label>Шрифт формул<select id="mathFace"></select></label>
@@ -3169,8 +3571,8 @@
 
 
       </section>
-      <div id="panelOptions"><strong>Разделы кнопок</strong>
-        <div id="visiblePanels"></div><div id="panelActions"><button id="openTools">Создать свою панель</button><button id="removeTools" hidden>Удалить мою панель</button></div><div id="panelsWarning" role="status"></div>
+      <div id="panelOptions"><div class="panelHeader"><strong>Разделы кнопок</strong></div>
+        <div id="visiblePanels"></div><div id="panelActions"><button id="openTools"><span>Создать панель</span><span id="toolbarCount" title="Свои панели"></span></button></div><div id="panelsWarning" role="status"></div>
       </div>
       <section id="dataTools"><strong>Резервная копия</strong>
         <div><button id="exportJSON">Экспорт JSON</button><button id="importJSON">Импорт JSON</button></div>
@@ -3186,7 +3588,7 @@
     <p>Перетащи кнопки сюда или выбери их щелчком. Перетаскивай для сортировки, нажми для удаления.</p>
     <div id="picked" class="tools toolRow" role="group" aria-label="Кнопки моей панели"></div>
     <div id="toolCatalog"></div>
-    <footer><i></i><button class="close">Отмена</button><button class="primary" id="toolSave">Сохранить</button></footer>
+    <footer><button type="button" id="removeTools" hidden>Удалить</button><i></i><button class="close">Отмена</button><button class="primary" id="toolSave">Сохранить</button></footer>
   </dialog>
   <dialog id="restoreBox" aria-labelledby="restoreTitle">
     <div class="dialogTop"><strong id="restoreTitle">Восстановление данных</strong><i></i><button class="close"
@@ -3218,7 +3620,7 @@
   </dialog>
   <div id="suggest" hidden></div>
   <dialog id="guide" aria-labelledby="guideTitle">
-    <div class="bar dialogTop"><strong id="guideTitle">Справка · Formula 1.4</strong><i></i><button class="close"
+    <div class="bar dialogTop"><strong id="guideTitle">Справка · Formula 1.7</strong><i></i><button class="close"
         id="closeGuide" aria-label="Закрыть справку" title="Закрыть · Esc" autofocus>✕</button></div>
     <nav aria-label="Разделы справки"></nav>
     <div id="pages" tabindex="0">
@@ -3335,8 +3737,7 @@
       <div data-title="Формулы" hidden>
         <h2>Символы и шаблоны</h2>
         <h3>Настройка панели</h3>
-        <p>Нажми на название раздела, чтобы свернуть или развернуть его. «Свернуть все» оставит только названия.
-          «Развернуть все» вернёт все кнопки.</p>
+        <p>Нажми на название раздела, чтобы свернуть или развернуть его. Нажми <kbd>F8</kbd>, чтобы свернуть все видимые разделы до заголовков. Повторное нажатие развернёт их.</p>
         <p>Чтобы поменять порядок, перетащи название раздела мышью или пальцем. Синяя линия показывает место вставки.
           Отпусти раздел над линией или нажми Esc для отмены. Перемещать можно и свёрнутые разделы. С клавиатуры выбери
           заголовок клавишей Tab и нажми <kbd>Alt + ↑</kbd> или <kbd>Alt + ↓</kbd>.</p>
@@ -3345,11 +3746,11 @@
         <p>В «Основных» собраны дроби, степени, индексы, корни, биномиальные коэффициенты и скобки. В «Алгебре»
           находятся обозначения векторов, норма, скалярное произведение, определитель, скобка с пояснением, стрелка с
           надписью, матрицы и системы. В «Функциях» есть логарифмы, тригонометрия, минимум, максимум и кусочное задание.
-          В разделе «Знаки» собраны ∑, ∏, ∫, lim, ⋃, ⋂ и ⨁.</p>
-        <p>Кнопки в группах «Множества», «Логика», «Операции» и «Греческие» вставляют символ в позицию курсора. В тексте
+          В разделе «Знаки» собраны ∑, ∏, ∐, ∫, ∮, lim, ⋃, ⋂, ⨁, ∂, ∇, ∞ и многоточия.</p>
+        <p>Кнопки в группах «Операции», «Отношения», «Множества», «Логика» и «Греческие» вставляют символ в позицию курсора. В тексте
           он остаётся обычным знаком. В формуле редактор преобразует его в команду LaTeX. Наведи указатель на кнопку,
           чтобы увидеть команду.</p>
-        <p>Кванторы ∀, ∃ и ∄ находятся в «Логике», знаки ≠, ≡ и ⊥ — в «Операциях». Для ⊥ подходят обе команды —
+        <p>Кванторы ∀, ∃ и ∄ находятся в «Логике», знаки ≠, ≡ и ⊥ — в «Отношениях». Для ⊥ подходят обе команды —
           <code>\bot</code> и <code>\perp</code>.</p>
         <h3>Дроби, корни и индексы</h3>
         <p>Выдели фрагмент и нажми <kbd>/</kbd> или кнопку дроби. Выделение станет числителем. Без выделения в формуле
@@ -3371,9 +3772,9 @@
           Стрелку → можно набрать как <code>-&gt;</code> в формуле или выбрать в группе «Логика». Пример —
           <code>\lim_{x\to 0}\frac{\sin x}{x}</code>.</p>
         <h3>Суммы, произведения и интегралы</h3>
-        <p>Нажми ∑, ∏ или ∫. Сначала введи нижний предел, затем <kbd>Tab</kbd>, верхний предел и снова <kbd>Tab</kbd>.
+        <p>Нажми ∑, ∏, ∐, ∫ или ∮. Сначала введи нижний предел, затем <kbd>Tab</kbd>, верхний предел и снова <kbd>Tab</kbd>.
           Теперь вводи выражение справа от знака.</p>
-        <p>В «Логике» есть ∃! (существует единственный), ↪ (вложение), ↠ (сюръекция) и □ (конец доказательства). Для □ введи <code>\square</code>. Отношения сравнения, делимости и знаки операций находятся в «Операциях». Знак ∣ вводится командой <code>\mid</code>.</p>
+        <p>В «Логике» есть ∃! (существует единственный), ↪ (вложение), ↠ (сюръекция) и □ (конец доказательства). Для □ введи <code>\square</code>. Знаки порядка (≼, ≽, ⊑, ⊒), сравнения и делимости находятся в «Отношениях». В «Операциях» есть •, ⋄, ⊘, ⊞, ⊟, ⊠, ⋉ и ⋊, в «Множествах» — △, ⊔ и ⊓. Знак ∣ вводится командой <code>\mid</code>.</p>
         <h3>Парные скобки</h3><p>Для квадратных скобок используй кнопку [x] или команду <code>\brackets</code>.</p>
         <p>Набери открывающую скобку <code>(</code>, <code>[</code> или <code>{</code>. Вторая появится автоматически.
           Закрывающая клавиша выведет курсор за готовую скобку. Внутри формулы скобки растут по высоте содержимого.
@@ -3412,6 +3813,10 @@
             <td>Объединение, пересечение и прямая сумма с пределами</td>
           </tr>
           <tr>
+            <td><code>\oint_a^b</code>, <code>\coprod_a^b</code></td>
+            <td>Интеграл по замкнутому контуру и копроизведение с пределами</td>
+          </tr>
+          <tr>
             <td><code>\sin</code>, <code>\cos</code>, <code>\ln</code>, <code>\det</code></td>
             <td>Вставь имя функции, затем набери аргумент.</td>
           </tr>
@@ -3447,6 +3852,9 @@
         <p>Для повторного использования поставь курсор в нужное место, открой «Шаблоны» и нажми «Вставить». Выделение
           будет заменено. Одна формула вставляется прямо в активную формулу. Шаблон с обычным текстом вставляется после
           неё. Каждая копия редактируется независимо.</p>
+        <h3>Быстрое сохранение</h3>
+        <p>Нажми <kbd>Ctrl + S</kbd> в основном поле. Если выделен фрагмент текста или формулы, сохранится только он. Без выделения сохраняется вся активная формула, а если курсор в тексте — всё сообщение.</p>
+        <p>Чтобы сохранить конкретную формулу целиком, щёлкни по ней правой кнопкой мыши и выбери «Сохранить шаблон». Положение курсора не имеет значения. Редактор сразу создаст новый шаблон и покажет его имя. Для переименования открой «Шаблоны» и нажми карандаш рядом с названием. Нажми Enter, чтобы сохранить имя, или Esc, чтобы отменить правку.</p>
         <h3>Редактирование шаблона</h3>
         <p>Нажми «Изменить» в карточке. Название появится над основным полем, а текст и формулы можно будет править
           привычными инструментами. «Сохранить» обновит этот же шаблон и сохранит его команду. «Отмена» отбросит правки.
@@ -3475,7 +3883,8 @@
         <p>Кнопка «Удалить» убирает сообщение без подтверждения. Пока окно истории открыто, нажми «Отменить удаление» на
           месте записи, чтобы вернуть её. Кнопка «Очистить историю» удаляет все сообщения после подтверждения. Отменить
           очистку нельзя. Шаблоны сохраняются.</p>
-        <h3>Оформление</h3>
+        <h3>Оформление и язык</h3>
+        <p>При первом запуске выбран английский. В настройках выбери «Русский» или «English». Язык меняется сразу и сохраняется на этом устройстве отдельно от резервной копии. Текст, формулы, названия шаблонов и команды остаются без изменений.</p>
         <p>В «Настройках» можно отдельно менять шрифты и размер текста и формул, межстрочный интервал и тему. Кнопка с
           луной или солнцем переключает тему сразу. «По умолчанию» возвращает светлую тему, текст 16 px, формулы 20 px и
           интервал 1,75. По умолчанию используются Segoe UI и Cambria Math. Для специальных математических знаков
@@ -3488,10 +3897,11 @@
           Совпадающие записи пропускаются, а занятая команда остаётся у местного шаблона. Выбери «Заменить», чтобы
           полностью восстановить шаблоны из файла. Остальные отмеченные разделы заменяются целиком. Перед заменой
           полезно экспортировать текущие данные. Импорт черновика сбрасывает историю отмены в редакторе.</p>
-        <h3>Разделы кнопок и своя панель</h3>
-        <p>Открой «Настройки» и отметь нужные разделы. Скрытые разделы остаются доступны в конструкторе, а их команды работают как обычно.</p>
-        <p>Нажми «Создать свою панель». Перетаскивай кнопки из каталога в верхнюю область или добавляй их щелчком. Изменить порядок можно мышью или клавишами Alt + ← и Alt + → на выбранной кнопке. Щелчок по добавленной кнопке убирает её. Нажми «Сохранить».</p>
-        <p>Введи название длиной до 16 знаков. Пустое поле вернёт название «Моя панель». Панель можно сворачивать, перемещать и скрывать. Для переименования или замены кнопок нажми «Изменить мою панель». Для удаления нажми «Удалить мою панель» и подтверди действие. Название и состав входят в раздел «Панели инструментов» резервной копии.</p>
+        <h3>Свои панели</h3>
+        <p>Открой «Настройки» → «Разделы кнопок». Флажки показывают и скрывают разделы. Счётчик в кнопке «Создать панель» учитывает все твои панели, включая скрытые. Можно создать до 10 панелей. Нажми «Создать панель», задай название до 16 знаков или оставь предложенное и добавь хотя бы одну кнопку.</p>
+        <p>Перетаскивай кнопки из каталога в верхнюю область или добавляй их щелчком. Доступны и скрытые разделы. Меняй порядок мышью или клавишами Alt + ← и Alt + →. Щелчок по выбранной кнопке убирает её из панели. Нажми «Сохранить». На рабочей странице перетащи заголовок панели, чтобы переместить её, или щёлкни по нему, чтобы свернуть.</p>
+        <p>Сохранённые шаблоны находятся в начале каталога. Нажатие на кнопку шаблона в редакторе вставляет его текущее содержимое в позицию курсора. На кнопке всегда видно название шаблона. Наведи указатель, чтобы увидеть полное название и назначенную команду. Изменения шаблона действуют сразу на всех панелях. При удалении шаблона его кнопки исчезают. Нажми «Отменить удаление» в окне шаблонов, чтобы вернуть их на прежние места.</p>
+        <p>Для изменения панели нажми карандаш возле её названия в настройках. Чтобы удалить панель, нажми «Удалить» в её редакторе и подтверди действие. Шаблоны и другие панели сохранятся. При переносе на другое устройство отметь в резервной копии и «Панели инструментов», и «Шаблоны», чтобы восстановить все кнопки.</p>
         <h3>Где хранятся данные</h3>
         <p>В версии для Windows рядом с <code>Formula.exe</code> находится папка <code>Data</code>. В профиле WebView2 внутри неё хранятся черновик, история, шаблоны, панели и настройки редактора. Пользователи с доступом к папке могут прочитать эти записи.</p>
         <p>В <code>Data\window.ini</code> хранятся параметры окна. Они не входят в экспорт JSON. Файл <code>Data\Editor\index.html</code> — рабочая копия редактора, которая обновляется при запуске.</p>
@@ -3545,11 +3955,13 @@
       <div data-title="Клавиши" hidden>
         <h2>Горячие клавиши</h2>
         <h3>Рабочее пространство</h3>
-        <table><tr><th>Ctrl + Shift + F</th><td>Скрыть или вернуть панели инструментов</td></tr>
+        <table><tr><th>F8</th><td>Свернуть или развернуть все видимые разделы</td></tr>
+        <tr><th>Ctrl + Shift + F</th><td>Скрыть или вернуть панели инструментов</td></tr>
         <tr><th>F11</th><td>Включить или выключить полноэкранный режим концентрации</td></tr></table>
         <p>В «Настройках» приложения Windows можно включить запоминание размера и положения окна или закрепить его поверх остальных.</p>
         <h3>Основное поле</h3>
         <table>
+          <tr><th>Ctrl + S</th><td>Сохранить выделение, активную формулу или всё сообщение как новый шаблон. Приоритет у выделения.</td></tr>
           <tr>
             <th>Backspace / Delete</th><td>Сразу после формулы Backspace входит в неё и удаляет последний символ. Перед формулой Delete удаляет первый символ и оставляет курсор внутри.</td>
           </tr>
@@ -3692,15 +4104,481 @@
 <script>
   'use strict';
   const $ = id => document.getElementById(id), f = $('field'), D = $('dialog'), bs = '\\';
+  const languageKey = 'formula.language.v1'
+  let uiLanguage = 'ru' // Source language while registering UI labels. switchLanguage applies the saved preference or English.
+  const english = {
+  "Переименовать шаблон": "Rename template",
+  "Сохранить шаблон": "Save as template",
+  "Действия с формулой": "Formula actions",
+  "Нечего сохранять": "Nothing to save",
+  "Свои панели": "Custom toolbars",
+  "Создать панель": "Create toolbar",
+  "Новая панель": "New toolbar",
+  "Изменить панель": "Edit toolbar",
+  "Добавить кнопки": "Add buttons",
+  "Чтобы восстановить все кнопки, отметь также «Шаблоны».": "Select Templates too to restore all template buttons.",
+  "Кнопки отсутствующих шаблонов будут убраны с панелей.": "Buttons for missing templates will be removed from toolbars.",
+  "+ Формула": "+ Formula",
+  "Свернуть все": "Collapse all",
+  "Отменить · Ctrl + Z": "Undo · Ctrl + Z",
+  "Отменить": "Undo",
+  "Повторить · Ctrl + Y": "Redo · Ctrl + Y",
+  "Повторить": "Redo",
+  "Очистить": "Clear",
+  "Справка": "Help",
+  "Разделы инструментов": "Toolbar groups",
+  "Редактирование шаблона": "Edit template",
+  "Название шаблона": "Template name",
+  "Отмена": "Cancel",
+  "Сохранить": "Save",
+  "Текст и формулы": "Text and formulas",
+  "Потяни для изменения высоты · Двойной щелчок сбрасывает размер": "Drag to resize · Double-click to reset",
+  "LaTeX · посмотреть и изменить": "LaTeX · view and edit",
+  "Код LaTeX": "LaTeX code",
+  "Например, \\frac{a}{b}": "Example: \\frac{a}{b}",
+  "Отменить правки": "Discard changes",
+  "Применить ↑": "Apply ↑",
+  "Шаблоны": "Templates",
+  "История": "History",
+  "Настройки оформления": "Settings",
+  "Настройки": "Settings",
+  "Тёмная тема": "Dark theme",
+  "Копировать всё": "Copy all",
+  "Закрыть настройки": "Close settings",
+  "Тема": "Theme",
+  "Светлая": "Light",
+  "Тёмная": "Dark",
+  "Шрифт текста": "Text font",
+  "Шрифт формул": "Math font",
+  "Размер текста": "Text size",
+  "Размер формул": "Math size",
+  "Межстрочный интервал": "Line spacing",
+  "Подсвечивать одинаковые переменные": "Highlight matching variables",
+  "Подсвечивать блоки формул": "Highlight formula blocks",
+  "Пусть": "Let",
+  "Тогда": "Then",
+  "Окно приложения": "Application window",
+  "Запоминать положение и размер окна": "Remember window size and position",
+  "Поверх остальных окон": "Always on top",
+  "Разделы кнопок": "Toolbar groups",
+  "Резервная копия": "Backup",
+  "Экспорт JSON": "Export JSON",
+  "Импорт JSON": "Import JSON",
+  "По умолчанию": "Reset to defaults",
+  "Готово": "Done",
+  "Моя панель": "My toolbar",
+  "Закрыть": "Close",
+  "Название панели": "Toolbar name",
+  "Перетащи кнопки сюда или выбери их щелчком. Перетаскивай для сортировки, нажми для удаления.": "Drag buttons here or click to add them. Drag to reorder or click a selected button to remove it.",
+  "Кнопки моей панели": "My toolbar buttons",
+  "Восстановление данных": "Restore data",
+  "Восстановить": "Restore",
+  "Что сохранить": "What to save",
+  "Быстрая команда шаблона": "Template shortcut",
+  "\\команда (необяз.)": "\\command (optional)",
+  "Поиск по названию, содержимому или команде": "Search by name, content or command",
+  "Поиск по шаблонам": "Search templates",
+  "Очистить историю": "Clear history",
+  "Поиск по тексту, формулам или LaTeX": "Search text, formulas or LaTeX",
+  "Поиск по истории": "Search history",
+  "Справка · Formula 1.7": "Help · Formula 1.7",
+  "Закрыть справку": "Close help",
+  "Закрыть · Esc": "Close · Esc",
+  "Разделы справки": "Help topics",
+  "Матрица": "Matrix",
+  "Строки": "Rows",
+  "Столбцы": "Columns",
+  "Скобки": "Delimiters",
+  "( ) Круглые": "( ) Parentheses",
+  "[ ] Квадратные": "[ ] Square brackets",
+  "| | Вертикальные": "| | Vertical bars",
+  "Без скобок": "None",
+  "Вставить": "Insert",
+  "Множества": "Sets",
+  "Логика": "Logic",
+  "Операции": "Operations",
+  "Отношения": "Relations",
+  "Греческие": "Greek",
+  "Существует единственный": "There exists exactly one",
+  "Равно по определению": "Equal by definition",
+  "Изоморфизм, конгруэнтность": "Isomorphism or congruence",
+  "Эквивалентность": "Equivalence",
+  "Много меньше": "Much less than",
+  "Много больше": "Much greater than",
+  "Делимость, условие": "Divides or such that",
+  "Не делит": "Does not divide",
+  "Бинарная операция": "Binary operation",
+  "Поэлементное деление": "Element-wise division",
+  "Специальная операция сложения": "Boxed plus",
+  "Минус в квадрате": "Boxed minus",
+  "Умножение в квадрате": "Boxed times",
+  "Левое полупрямое произведение": "Left semidirect product",
+  "Правое полупрямое произведение": "Right semidirect product",
+  "Симметрическая разность": "Symmetric difference",
+  "Дизъюнктное объединение или супремум": "Disjoint union or join",
+  "Инфимум": "Meet (infimum)",
+  "Операция, свёртка": "Operation or convolution",
+  "Поэлементное произведение": "Elementwise product",
+  "Специальная операция вычитания": "Circled minus",
+  "Вложение, инъекция": "Embedding or injection",
+  "Сюръекция": "Surjection",
+  "Конец доказательства": "End of proof",
+  "Принадлежит множеству": "Is an element of",
+  "Не принадлежит множеству": "Is not an element of",
+  "Содержит элемент": "Contains as an element",
+  "Пустое множество": "Empty set",
+  "Подмножество": "Subset",
+  "Подмножество или равно": "Subset or equal",
+  "Собственное подмножество": "Proper subset",
+  "Не является подмножеством": "Not a subset",
+  "Надмножество": "Superset",
+  "Надмножество или равно": "Superset or equal",
+  "Собственное надмножество": "Proper superset",
+  "Не является надмножеством": "Not a superset",
+  "Объединение": "Union",
+  "Пересечение": "Intersection",
+  "Разность множеств": "Set difference",
+  "Натуральные числа": "Natural numbers",
+  "Целые числа": "Integers",
+  "Рациональные числа": "Rational numbers",
+  "Действительные числа": "Real numbers",
+  "Комплексные числа": "Complex numbers",
+  "Для любого": "For all",
+  "Существует": "There exists",
+  "Не существует": "There does not exist",
+  "Отрицание": "Negation",
+  "Конъюнкция (и)": "Conjunction (and)",
+  "Дизъюнкция (или)": "Disjunction (or)",
+  "Из левого следует правое": "Implies",
+  "Из правого следует левое": "Is implied by",
+  "Тогда и только тогда": "If and only if",
+  "Не следует": "Does not imply",
+  "Логическая неэквивалентность": "Not logically equivalent",
+  "Отображение или переход": "Mapping or transition",
+  "Стрелка влево": "Left arrow",
+  "Двусторонняя связь": "Two-way relation",
+  "Переход от элемента к его образу": "Maps to",
+  "Формальная выводимость": "Syntactic entailment",
+  "Семантическое следование": "Semantic entailment",
+  "Истина": "True",
+  "Следовательно": "Therefore",
+  "Поскольку": "Because",
+  "Плюс-минус": "Plus or minus",
+  "Минус-плюс": "Minus or plus",
+  "Умножение или декартово произведение": "Multiplication or Cartesian product",
+  "Умножение или скалярное произведение": "Multiplication or dot product",
+  "Деление": "Division",
+  "Композиция функций": "Function composition",
+  "Прямая сумма или исключающее ИЛИ": "Direct sum or exclusive OR",
+  "Тензорное произведение": "Tensor product",
+  "Меньше или равно": "Less than or equal to",
+  "Больше или равно": "Greater than or equal to",
+  "Не равно": "Not equal to",
+  "Тождество или сравнение по модулю": "Identity or modular congruence",
+  "Приблизительно равно": "Approximately equal to",
+  "Подобие или эквивалентность": "Similarity or equivalence",
+  "Пропорционально": "Proportional to",
+  "Параллельность": "Parallel to",
+  "Перпендикулярность или ложь": "Perpendicular or false",
+  "Бесконечность": "Infinity",
+  "Частная производная": "Partial derivative",
+  "Набла, оператор градиента": "Nabla or gradient operator",
+  "Многоточие на строке": "Baseline ellipsis",
+  "Многоточие на средней линии": "Centered ellipsis",
+  "Вертикальное многоточие": "Vertical ellipsis",
+  "Диагональное многоточие": "Diagonal ellipsis",
+  "Натуральный логарифм": "Natural logarithm",
+  "Экспонента": "Exponential function",
+  "Синус": "Sine",
+  "Косинус": "Cosine",
+  "Тангенс": "Tangent",
+  "Котангенс": "Cotangent",
+  "Арксинус": "Inverse sine",
+  "Арккосинус": "Inverse cosine",
+  "Арктангенс": "Inverse tangent",
+  "Минимум": "Minimum",
+  "Максимум": "Maximum",
+  "Определитель": "Determinant",
+  "Скобка с пояснением": "Underbrace with label",
+  "Стрелка с надписью": "Labeled arrow",
+  "Дробь": "Fraction",
+  "Степень": "Superscript",
+  "Индекс": "Subscript",
+  "Квадратный корень": "Square root",
+  "Корень произвольной степени": "Nth root",
+  "Сумма": "Sum",
+  "Произведение": "Product",
+  "Интеграл": "Integral",
+  "Предшествование, строгий порядок": "Precedes (strict order)",
+  "Следование, обратный строгий порядок": "Succeeds (reverse strict order)",
+  "Нестрогий порядок": "Precedes or equals",
+  "Обратный нестрогий порядок": "Succeeds or equals",
+  "Частичный порядок, включение": "Partial order, inclusion",
+  "Обратный частичный порядок": "Reverse partial order",
+  "Асимптотическая сравнимость": "Asymptotic comparability",
+  "Равенство по соглашению": "Equality by convention",
+  "Интеграл по замкнутому контуру": "Closed contour integral",
+  "Копроизведение": "Coproduct",
+  "Предел": "Limit",
+  "Логарифм": "Logarithm",
+  "Вектор": "Vector",
+  "Черта сверху": "Overline",
+  "Шляпка": "Hat",
+  "Норма": "Norm",
+  "Скалярное произведение": "Inner product",
+  "Биномиальный коэффициент": "Binomial coefficient",
+  "Два индекса": "Subscript and superscript",
+  "Объединение семейства": "Union of a family of sets",
+  "Пересечение семейства": "Intersection of a family of sets",
+  "Прямая сумма": "Direct sum",
+  "Круглые скобки": "Parentheses",
+  "Квадратные скобки": "Square brackets",
+  "Фигурные скобки": "Braces",
+  "Модуль": "Absolute value",
+  "Округление вверх": "Ceiling",
+  "Округление вниз": "Floor",
+  "По частям": "Cases",
+  "Кусочная функция": "Piecewise function",
+  "Система": "System",
+  "Система уравнений": "System of equations",
+  "Вставить матрицу": "Insert matrix",
+  "Число уравнений": "Equations",
+  "Число частей": "Cases",
+  "Свернуть": "Collapse",
+  "Развернуть": "Expand",
+  " раздел «": " group “",
+  " · Перетащи для перемещения": " · Drag to reorder",
+  "Развернуть все": "Expand all",
+  "Основные": "Basics",
+  "Алгебра": "Algebra",
+  "Функции": "Functions",
+  "Знаки": "Operators",
+  "Изменения действуют до закрытия окна. Хранилище недоступно.": "Storage is unavailable. Changes will last until you close the app.",
+  " · Щелчок удаляет · Alt + ←/→ перемещает": " · Click to remove · Alt + ←/→ to move",
+  " · Нажми или перетащи": " · Click or drag to add",
+  "Убрать ": "Remove ",
+  "Добавить ": "Add ",
+  " · Уже на панели, нажми для удаления": " · Already on your toolbar. Click to remove",
+  "Удалить панель «": "Delete the toolbar “",
+  "»? Стандартные разделы останутся без изменений.": "”? The built-in groups will stay in place.",
+  "  ·  Нет совпадений": "  ·  No matches",
+  "Шаблон «": "Template “",
+  " (позиция ": " (position ",
+  "Ожидается ": "Expected ",
+  "Нужен аргумент": "Missing argument",
+  "Слишком много вложений": "Too many nested expressions",
+  "Неожиданный знак ": "Unexpected symbol ",
+  "Не закончена команда": "Incomplete command",
+  "Неизвестное множество ": "Unknown set ",
+  "Нужна закрывающая скобка": "Missing closing brace",
+  "Неизвестные скобки": "Unknown delimiters",
+  "Поддерживаются matrix, pmatrix, bmatrix, vmatrix, aligned и cases": "Supported environments include matrix, pmatrix, bmatrix, vmatrix, aligned and cases",
+  "В строках матрицы разное число ячеек": "Matrix rows have different numbers of cells",
+  "Нет поддержки команды ": "Unsupported command ",
+  "Слишком много вложенных стилей": "Too many nested text styles",
+  "Закрой фигурную скобку оформления": "Close the formatting brace",
+  "Оформление текста": "Text formatting",
+  "Жирный": "Bold",
+  "Курсив": "Italic",
+  "Подчёркивание": "Underline",
+  "Маркер": "Highlight",
+  "Жёлтый": "Yellow",
+  "Зелёный": "Green",
+  "Розовый": "Pink",
+  "Голубой": "Blue",
+  "Убрать оформление": "Clear formatting",
+  "Выравнивание формулы": "Formula alignment",
+  "В строке": "Inline",
+  "По центру": "Center",
+  "По знаку =": "Align at =",
+  "Нужны два знака = в одной формуле или равенства на соседних строках": "Use two equal signs in one formula or equations on consecutive lines",
+  "Добавь закрывающий разделитель ": "Add the closing delimiter ",
+  "Чтобы вернуться, примени или отмени правки.": "Apply or discard your changes to return.",
+  "Применено": "Applied",
+  "Вырезано": "Cut",
+  "Скопировано": "Copied",
+  "Проверь код в панели LaTeX": "Check the code in the LaTeX panel",
+  "К тексту →": "Back to text →",
+  "Не удалось сохранить данные. Изменения доступны до закрытия страницы.": "Could not save data. Changes will last until you close the app.",
+  "Включить светлую тему": "Switch to light theme",
+  "Включить тёмную тему": "Switch to dark theme",
+  "Заверши редактирование шаблона, чтобы восстановить данные. Экспорт включает последнюю сохранённую версию.": "Finish editing your template before restoring data. Export uses the last saved version.",
+  "Шаблон восстановлен без команды. Она уже занята.": "Template restored without its shortcut. That command is already in use.",
+  "История сообщений": "Message history",
+  "Выделение": "Selection",
+  "Текущая формула": "Current formula",
+  "Всё сообщение": "Entire message",
+  "Поле пусто": "The editor is empty",
+  "Шаблон ": "Template ",
+  "Шаблон сохранён": "Template saved",
+  "Введи название шаблона.": "Enter a template name.",
+  "Исправь ошибку в LaTeX или отмени правки кода.": "Correct the LaTeX error or discard the code changes.",
+  "Добавь текст или формулу.": "Add text or a formula.",
+  "Шаблон уже удалён. Скопируй содержимое перед выходом.": "This template was deleted. Copy its contents before leaving.",
+  "Изменения сохранены": "Changes saved",
+  "Используй от 1 до 20 латинских букв.": "Use 1 to 20 letters from A to Z.",
+  "Команда ": "Command ",
+  " уже занята редактором.": " is already used by the editor.",
+  "Команда занята шаблоном «": "This command belongs to the template “",
+  "+ Команда": "+ Command",
+  "Назначить или изменить команду": "Assign or edit a shortcut",
+  "Снять команду ": "Remove command ",
+  "Команда снята": "Command removed",
+  "Команда шаблона": "Template command",
+  "команда": "command",
+  "Назначена команда ": "Assigned command ",
+  "Сохранено ": "Saved ",
+  " из 30": " of 30",
+  "Пока нет шаблонов": "No templates yet",
+  "История пуста": "History is empty",
+  "Введи название и нажми «Сохранить».": "Enter a name and click Save.",
+  "Набери сообщение или выдели фрагмент, затем открой «Шаблоны» и сохрани его.": "Write a message or select a passage, then open Templates and save it.",
+  "Здесь появятся последние 30 сообщений, скопированных кнопкой «Копировать всё» или через Ctrl + Enter.": "Your last 30 messages copied with Copy all or Ctrl + Enter will appear here.",
+  "Ничего не найдено. Измени запрос или очисти поиск.": "No matches. Try another search or clear the search box.",
+  "Отменить удаление": "Undo deletion",
+  "Открыть": "Open",
+  "Заменить всё сообщение": "Replace the entire message",
+  "Вставить в позицию курсора": "Insert at the cursor",
+  "Изменить": "Edit",
+  "Удалить": "Delete",
+  "Удалить все сообщения из истории? Шаблоны сохранятся.": "Delete all messages from history? Your templates will be kept.",
+  "История очищена": "History cleared",
+  "Нажми Ctrl + C": "Press Ctrl + C",
+  "Скопировано ✓": "Copied ✓",
+  "Черновик не сохранён. Проверь доступ к папке Data.": "Draft not saved. Check access to the Data folder.",
+  "Не удалось загрузить локальный черновик": "Could not load the local draft",
+  "Оформление": "Appearance",
+  "Панели инструментов": "Toolbars",
+  "Высота полей": "Editor heights",
+  "Черновик": "Draft",
+  "Копия подготовлена. Файл содержит личные сообщения и не зашифрован.": "Backup ready. This unencrypted file contains private messages.",
+  "Не удалось создать копию. Проверь данные редактора.": "Could not create a backup. Check your editor data.",
+  "Некорректные данные": "Invalid data",
+  "Новых шаблонов — ": "New templates — ",
+  ". При совпадении идентификаторов останутся местные версии.": ". Local versions will be kept if IDs match.",
+  "Будут добавлены без занятой команды — ": "Templates added without a conflicting shortcut — ",
+  "Будут заменены целиком — ": "The following will be replaced in full — ",
+  "История отмены черновика сбросится.": "The draft’s undo history will be cleared.",
+  "Выбери данные для восстановления.": "Select the data you want to restore.",
+  "Копия от ": "Backup from ",
+  "Записей — ": "Entries — ",
+  " тема · ": " theme · ",
+  "Разделов — ": "Groups — ",
+  ", свёрнуто — ": ", collapsed — ",
+  "Редактор — ": "Editor — ",
+  "Пустой черновик": "Empty draft",
+  "Способ восстановления шаблонов": "How to restore templates",
+  "Объединить с текущими": "Merge with existing templates",
+  "Заменить текущие": "Replace existing templates",
+  "Файл повреждён или не соответствует формату резервной копии Formula 1.7. Данные не изменены.": "This file is damaged or does not match the Formula 1.7 backup format. Your data is unchanged.",
+  "Ошибка хранилища. Не удалось полностью отменить изменения.": "Storage error. Some changes could not be rolled back.",
+  "Не удалось сохранить данные. Проверь доступ и свободное место в папке Data. Изменения отменены.": "Could not save data. Check permissions and available space in the Data folder. Changes were canceled.",
+  "Данные восстановлены. Разделов обновлено — ": "Data restored. Sections updated — ",
+  "»": "”",
+  "».": "”.",
+  "Язык интерфейса": "Interface language",
+  "Не удалось сохранить язык.": "Could not save your language preference.",
+  "Альфа (строчная)": "Alpha (lowercase)",
+  "Альфа (прописная)": "Alpha (uppercase)",
+  "Бета (строчная)": "Beta (lowercase)",
+  "Бета (прописная)": "Beta (uppercase)",
+  "Гамма (строчная)": "Gamma (lowercase)",
+  "Гамма (прописная)": "Gamma (uppercase)",
+  "Дельта (строчная)": "Delta (lowercase)",
+  "Дельта (прописная)": "Delta (uppercase)",
+  "Эпсилон (строчная)": "Epsilon (lowercase)",
+  "Эпсилон (прописная)": "Epsilon (uppercase)",
+  "Дзета (строчная)": "Zeta (lowercase)",
+  "Дзета (прописная)": "Zeta (uppercase)",
+  "Эта (строчная)": "Eta (lowercase)",
+  "Эта (прописная)": "Eta (uppercase)",
+  "Тета (строчная)": "Theta (lowercase)",
+  "Тета (прописная)": "Theta (uppercase)",
+  "Йота (строчная)": "Iota (lowercase)",
+  "Йота (прописная)": "Iota (uppercase)",
+  "Каппа (строчная)": "Kappa (lowercase)",
+  "Каппа (прописная)": "Kappa (uppercase)",
+  "Лямбда (строчная)": "Lambda (lowercase)",
+  "Лямбда (прописная)": "Lambda (uppercase)",
+  "Мю (строчная)": "Mu (lowercase)",
+  "Мю (прописная)": "Mu (uppercase)",
+  "Ню (строчная)": "Nu (lowercase)",
+  "Ню (прописная)": "Nu (uppercase)",
+  "Кси (строчная)": "Xi (lowercase)",
+  "Кси (прописная)": "Xi (uppercase)",
+  "Пи (строчная)": "Pi (lowercase)",
+  "Пи (прописная)": "Pi (uppercase)",
+  "Ро (строчная)": "Rho (lowercase)",
+  "Ро (прописная)": "Rho (uppercase)",
+  "Сигма (строчная)": "Sigma (lowercase)",
+  "Сигма (прописная)": "Sigma (uppercase)",
+  "Тау (строчная)": "Tau (lowercase)",
+  "Тау (прописная)": "Tau (uppercase)",
+  "Ипсилон (строчная)": "Upsilon (lowercase)",
+  "Ипсилон (прописная)": "Upsilon (uppercase)",
+  "Фи (строчная)": "Phi (lowercase)",
+  "Фи (прописная)": "Phi (uppercase)",
+  "Хи (строчная)": "Chi (lowercase)",
+  "Хи (прописная)": "Chi (uppercase)",
+  "Пси (строчная)": "Psi (lowercase)",
+  "Пси (прописная)": "Psi (uppercase)",
+  "Омега (строчная)": "Omega (lowercase)",
+  "Омега (прописная)": "Omega (uppercase)"
+}
+  function ui(s) {
+    return uiLanguage === 'en' && Object.hasOwn(english,s) ? english[s] : s
+  }
+  function displayLocale(){return uiLanguage === 'en' ? 'en-US' : 'ru-RU'}
+  // Register only the original UI nodes. Never translate user input, history or template data.
+  const uiLabels = []
+  function bindLabels(root) {
+    for (const node of [root,...root.querySelectorAll('*')]) {
+      if (node.closest('#pages, #field, #visiblePanels, .customTools')) continue
+      for (const key of ['title','aria-label','placeholder']) {
+        const source=node.getAttribute(key)
+        if (!source) continue
+        const [label,...rest]=source.split(' · ')
+        if (Object.hasOwn(english,source)) uiLabels.push(()=>node.setAttribute(key,ui(source)))
+        else if(rest.length && Object.hasOwn(english,label)) uiLabels.push(()=>node.setAttribute(key,[ui(label),...rest].join(' · ')))
+      }
+      for (const child of node.childNodes) {
+        if (child.nodeType!==Node.TEXT_NODE) continue
+        const source=child.data, value=source.trim()
+        if(Object.hasOwn(english,value)) uiLabels.push(()=>{child.data=source.replace(value,()=>ui(value))})
+      }
+    }
+  }
+  bindLabels(document.querySelector('main'))
   const groups = {
-    'Множества': '∈in ∉notin ∋ni ∅emptyset ⊂subset ⊆subseteq ⊊subsetneq ⊈nsubseteq ⊃supset ⊇supseteq ⊋supsetneq ⊉nsupseteq ∪cup ∩cap ∖setminus ℕN ℤZ ℚQ ℝR ℂC',
+    bounds: '∂partial ∇nabla ∞infty …ldots ⋯cdots ⋮vdots ⋱ddots',
+    'Операции': '±pm ∓mp ×times ⋅cdot ÷div ∘circ ⋆star ∗ast •bullet ⋄diamond ⊕oplus ⊖ominus ⊗otimes ⊙odot ⊘oslash ⊞boxplus ⊟boxminus ⊠boxtimes ⋉ltimes ⋊rtimes',
+    'Отношения': '≤le ≥ge ≪ll ≫gg ≺prec ≻succ ≼preceq ≽succeq ⊑sqsubseteq ⊒sqsupseteq ≠ne ≡equiv ≈approx ∼sim ≃simeq ≅cong ≍asymp ∝propto ≔coloneqq ≐doteq ∣mid ∤nmid ∥parallel ⊥perp',
+    'Множества': '∈in ∉notin ∋ni ∅emptyset ⊂subset ⊆subseteq ⊊subsetneq ⊈nsubseteq ⊃supset ⊇supseteq ⊋supsetneq ⊉nsupseteq ∪cup ∩cap ∖setminus △triangle ⊔sqcup ⊓sqcap ℕN ℤZ ℚQ ℝR ℂC',
     'Логика': '∀forall ∃exists ∃! ∄nexists ¬neg ∧land ∨lor ⇒Rightarrow ⇐Leftarrow ⇔Leftrightarrow ⇏nRightarrow ⇎nLeftrightarrow →to ←leftarrow ↔leftrightarrow ↦mapsto ↪hookrightarrow ↠twoheadrightarrow ⊢vdash ⊨models ⊤top ∴therefore ∵because □square',
-    'Операции': '±pm ∓mp ×times ⋅cdot ÷div ∘circ ⋆star ∗ast ⊕oplus ⊖ominus ⊗otimes ⊙odot ≔coloneqq ≤le ≥ge ≪ll ≫gg ≠ne ≡equiv ≈approx ∼sim ≃simeq ≅cong ∝propto ∣mid ∤nmid ∥parallel ⊥perp ∞infty ∂partial ∇nabla …ldots ⋯cdots ⋮vdots ⋱ddots',
     'Греческие': 'αalpha βbeta γgamma δdelta εvarepsilon ζzeta ηeta θtheta ιiota κkappa λlambda μmu νnu ξxi πpi ρrho σsigma τtau υupsilon φvarphi χchi ψpsi ωomega ΓGamma ΔDelta ΘTheta ΛLambda ΞXi ΠPi ΣSigma ΦPhi ΨPsi ΩOmega'
   };
   const doubleSigns = new Map([['∃!',bs+'exists!']])
   const meanings = {'∃!':'Существует единственный', '≔':'Равно по определению', '≅':'Изоморфизм, конгруэнтность', '≃':'Эквивалентность', '≪':'Много меньше', '≫':'Много больше', '∣':'Делимость, условие', '∤':'Не делит', '⋆':'Бинарная операция', '∗':'Операция, свёртка', '⊙':'Поэлементное произведение', '⊖':'Специальная операция вычитания', '↪':'Вложение, инъекция', '↠':'Сюръекция', '□':'Конец доказательства'}
   Object.assign(meanings,{
+    '•':'Бинарная операция',
+    '⋄':'Бинарная операция',
+    '⊘':'Поэлементное деление',
+    '⊞':'Специальная операция сложения',
+    '⊟':'Минус в квадрате',
+    '⊠':'Умножение в квадрате',
+    '⋉':'Левое полупрямое произведение',
+    '⋊':'Правое полупрямое произведение',
+    '△':'Симметрическая разность',
+    '⊔':'Дизъюнктное объединение или супремум',
+    '⊓':'Инфимум',
+    '≺':'Предшествование, строгий порядок',
+    '≻':'Следование, обратный строгий порядок',
+    '≼':'Нестрогий порядок',
+    '≽':'Обратный нестрогий порядок',
+    '⊑':'Частичный порядок, включение',
+    '⊒':'Обратный частичный порядок',
+    '≍':'Асимптотическая сравнимость',
+    '≐':'Равенство по соглашению',
     '∈':'Принадлежит множеству','∉':'Не принадлежит множеству','∋':'Содержит элемент','∅':'Пустое множество',
     '⊂':'Подмножество','⊆':'Подмножество или равно','⊊':'Собственное подмножество','⊈':'Не является подмножеством',
     '⊃':'Надмножество','⊇':'Надмножество или равно','⊋':'Собственное надмножество','⊉':'Не является надмножеством',
@@ -3820,7 +4698,7 @@
   }
   for (let id of ['rows', 'cols', 'br']) $(id).onchange = renderShape
   $('exitInsert').onclick = $('cancel').onclick = () => D.close(); $('add').onclick = () => {let t = D.dataset.form; D.close(); f.focus(); enter(t === 'matrix' ? $('br').value : 'cases', +$('rows').value, t === 'matrix' ? +$('cols').value : t === 'cases' ? 2 : 1)}
-  const pairs = {par: '()', abs: '||', pmatrix: '()', bmatrix: '[]', vmatrix: '||', matrix: ''}, big = {sum: '∑', int: '∫', prod: '∏', bigcup: '⋃', bigcap: '⋂', bigoplus: '⨁'}
+  const pairs = {par: '()', abs: '||', pmatrix: '()', bmatrix: '[]', vmatrix: '||', matrix: ''}, big = {sum: '∑', int: '∫', oint: '∮', prod: '∏', coprod: '∐', bigcup: '⋃', bigcap: '⋂', bigoplus: '⨁'}
 
   const fences = {par: '()', square: '[]', brace: '{}', abs: '||', norm: '‖‖', inner: '⟨⟩', ceil: '⌈⌉', floor: '⌊⌋'}
   const delimiters = {par: ['(', ')'], square: ['[', ']'], brace: ['\\{', '\\}'], abs: ['|', '|'], norm: ['\\lVert ', '\\rVert '], inner: ['\\langle ', '\\rangle '], ceil: ['\\lceil ', '\\rceil '], floor: ['\\lfloor ', '\\rfloor ']}
@@ -3830,6 +4708,7 @@
     underbrace: ['⏟', 'Скобка с пояснением', 2], xrightarrow: ['→', 'Стрелка с надписью'],
     frac: ['a⁄b', 'Дробь', 2], sup: ['xⁿ', 'Степень', 2], sub: ['xₙ', 'Индекс', 2], sqrt: ['√', 'Квадратный корень'], root: ['ⁿ√x', 'Корень произвольной степени', 2], sum: ['∑', 'Сумма', 2], prod: ['∏', 'Произведение', 2], int: ['∫', 'Интеграл', 2], lim: ['lim', 'Предел'], log: ['log', 'Логарифм'],
     vec: ['v⃗', 'Вектор'], overline: ['z̅', 'Черта сверху'], hat: ['x̂', 'Шляпка'], norm: ['‖x‖', 'Норма'], inner: ['⟨x,y⟩', 'Скалярное произведение'], binom: ['(ⁿₖ)', 'Биномиальный коэффициент', 2], both: ['xᵢⁿ', 'Два индекса', 3],
+    oint: ['∮', 'Интеграл по замкнутому контуру', 2], coprod: ['∐', 'Копроизведение', 2],
     bigcup: ['⋃', 'Объединение семейства', 2], bigcap: ['⋂', 'Пересечение семейства', 2], bigoplus: ['⨁', 'Прямая сумма', 2],
     par: ['(x)', 'Круглые скобки'], square: ['[x]', 'Квадратные скобки'], brace: ['{x}', 'Фигурные скобки'], abs: ['|x|', 'Модуль'], ceil: ['⌈x⌉', 'Округление вверх'], floor: ['⌊x⌋', 'Округление вниз'], cases: ['По частям', 'Кусочная функция'], system: ['Система', 'Система уравнений'], matrix: ['Матрица', 'Вставить матрицу']
   }
@@ -3846,8 +4725,8 @@
   function runTemplate(t) {
     if (functions.includes(t)) return insertFunction(t)
     if (['system', 'cases', 'matrix'].includes(t)) {
-      D.dataset.form = t; $('insertTitle').textContent = t === 'matrix' ? 'Матрица' : templates[t][1]
-      $('rowName').textContent = t === 'matrix' ? 'Строки' : t === 'system' ? 'Число уравнений' : 'Число частей'
+      D.dataset.form = t; $('insertTitle').textContent = t === 'matrix' ? ui('Матрица') : ui(templates[t][1])
+      $('rowName').textContent = t === 'matrix' ? ui('Строки') : t === 'system' ? ui('Число уравнений') : ui('Число частей')
       for (let id of ['cols', 'br']) $(id).parentElement.hidden = t !== 'matrix'
       renderShape(); D.showModal(); return
     }
@@ -3863,12 +4742,13 @@
       let open = !folded.has(id)
       box.classList.toggle('folded', !open)
       items.hidden = !open; trigger.setAttribute('aria-expanded', String(open))
-      trigger.title = (open ? 'Свернуть' : 'Развернуть') + ' раздел «' + title + '»' + ' · Перетащи для перемещения'
+      trigger.title = (open ? ui('Свернуть') : ui('Развернуть')) + ui(' раздел «') + title + ui('»') + ui(' · Перетащи для перемещения')
     }
     let visible = panels.filter(g => !hiddenPanels.has(g.id))
     $('foldAll').hidden = !visible.length
     let all = visible.every(g => folded.has(g.id))
-    $('foldAll').textContent = all ? 'Развернуть все' : 'Свернуть все'
+    $('foldAll').textContent = all ? ui('Развернуть все') : ui('Свернуть все')
+    $('foldAll').title = $('foldAll').textContent + ' · F8'
     if (save) try {localStorage.setItem(panelStateKey, JSON.stringify([...folded]))} catch { }
   }
   function panel(id, title, symbols = false) {
@@ -3897,9 +4777,9 @@
   toolLine('basic', 'Основные', 'frac sup sub both root binom par square brace abs ceil floor')
   toolLine('algebra', 'Алгебра', 'vec overline hat norm inner det underbrace xrightarrow matrix system')
   toolLine('functions', 'Функции', 'log ln exp sin cos tan cot arcsin arccos arctan min max cases')
-  toolLine('bounds', 'Знаки', 'sum prod int lim bigcup bigcap bigoplus')
+  toolLine('bounds', 'Знаки', 'sum prod coprod int oint lim bigcup bigcap bigoplus')
   for (let k in groups) {
-    panel(k, k, true)
+    if (k !== 'bounds') panel(k, k, true)
     for (let v of groups[k].split(' ')) {
       let ch = doubleSigns.has(v) ? v : v[0], code = doubleSigns.get(v) || codes[ch]
       let title = meanings[ch] ? meanings[ch]+' · '+code : code
@@ -3918,10 +4798,15 @@
   function saveGroupOrder() {
     try {localStorage.setItem(groupOrderKey, JSON.stringify(panels.map(g => g.id)))} catch { }
   }
+  function addRelations(ids) {
+    const index = ids.indexOf('Операции')
+    if (index >= 0 && !ids.includes('Отношения')) ids.splice(index + 1, 0, 'Отношения')
+  }
   function restoreGroupOrder() {
     try {
       const ids = JSON.parse(localStorage.getItem(groupOrderKey) || '[]')
       if (!Array.isArray(ids)) return
+      addRelations(ids)
       const ordered = [...new Set(ids)].map(id => panels.find(g => g.id === id)).filter(Boolean)
       panels.splice(0, panels.length, ...ordered, ...panels.filter(g => !ordered.includes(g)))
       for (const g of panels) groupHost.append(g.box)
@@ -4011,79 +4896,165 @@
   window.addEventListener('keydown', e => {if (movingGroup && e.key === 'Escape') {e.preventDefault(); e.stopImmediatePropagation(); finishGroupMove(false)} }, true)
   const panelConfigKey = 'formula.panelConfig.v1'
   const standardGroups = panels.slice(), toolCatalog = new Map()
-  const defaultName='Моя панель', nameField=$('panelName')
-  let panelName=defaultName
+  const maxPanels=10, nameField=$('panelName'), toolbox=$('toolbox'), picked=$('picked')
+  const panelIds=Array.from({length:maxPanels},(_,i)=>'customPanel'+(i?i+1:''))
+  let hiddenPanels=new Set(), customPanels=[], editingPanel=null, editingTools=[], dragKey=null
+  const templateTools=new Map()
   function updateNameCount(){ $('nameCount').textContent=nameField.value.length+' / '+nameField.maxLength }
   nameField.oninput=updateNameCount
-  let hiddenPanels = new Set(), myTools = [], editingTools = [], dragKey = null
-  const toolbox = $('toolbox'), picked = $('picked')
-  function validToolList(ids) {
-    return Array.isArray(ids) && ids.length <= toolCatalog.size && new Set(ids).size === ids.length && ids.every(id => toolCatalog.has(id))
+  function decodePanels(cfg){
+    // Version 1.5 used the same ID for its single toolbar. Keep it for order and visibility.
+    const rows=cfg.customPanels===undefined
+      ? (cfg.custom?.length?[{id:'customPanel',name:cfg.name??'',tools:cfg.custom}]:[])
+      : cfg.customPanels
+    if(cfg.customPanels===undefined && cfg.custom!=null && !Array.isArray(cfg.custom))return null
+    if(!Array.isArray(rows)||rows.length>maxPanels)return null
+    const ids=new Set()
+    for(const row of rows){
+      if(!row||!panelIds.includes(row.id)||ids.has(row.id)||typeof row.name!=='string'||row.name.length>nameField.maxLength)return null
+      ids.add(row.id)
+      if(!Array.isArray(row.tools)||new Set(row.tools).size!==row.tools.length||
+        !row.tools.every(key=>toolCatalog.has(key)||typeof key==='string' && key.startsWith('template:') && key.length>9))return null
+    }
+    return rows
+  }
+  function availablePanels(rows,available=templateTools){
+    return rows.map(row=>({id:row.id,name:row.name,tools:row.tools.filter(key=>toolCatalog.has(key)||available.has(key))}))
+  }
+  function defaultPanelName(id){
+    const index=panelIds.indexOf(id)
+    return ui('Моя панель')+(index?' '+(index+1):'')
+  }
+  function updateTemplateTools(rows){
+    templateTools.clear()
+    for(const row of rows)templateTools.set('template:'+row.id,row)
   }
   function initPanels() {
     for (let g of standardGroups) for (let b of g.items.children) {
       const key = b.dataset.tool ? 'tool:'+b.dataset.tool : 'symbol:'+(b.textContent==='≔'?':=':b.textContent)
       toolCatalog.set(key,{source:b,group:g})
     }
+    updateTemplateTools(getRows('templates'))
     let cfg
     try { cfg = JSON.parse(localStorage.getItem(panelConfigKey)) } catch {}
-    setPanels(validToolList(cfg?.custom)?cfg.custom:[], Array.isArray(cfg?.hidden)?cfg.hidden:[],cfg?.name)
+    customPanels=availablePanels(decodePanels(cfg||{})||[])
+    hiddenPanels=new Set(Array.isArray(cfg?.hidden)?cfg.hidden:[])
+    renderPanels()
+    restoreGroupOrder()
+    standardGroups.forEach(allowGroupMove)
   }
   function duplicateTool(id) {
-    let b = toolCatalog.get(id).source.cloneNode(true)
-    b.removeAttribute('id')
-    b.dataset.key = id
+    const entry=templateTools.get(id)
+    let b
+    if(entry){
+      b=element('button','templateTool',entry.name)
+      b.title=entry.name+(entry.shortcut?' · '+bs+entry.shortcut:'')
+      b.setAttribute('aria-label',b.title)
+    }else{
+      b=toolCatalog.get(id).source.cloneNode(true)
+      b.removeAttribute('id')
+    }
+    b.dataset.key=id
     b.type='button'
     return b
   }
-  function setPanels(ids,hidden,name) {
-    panelName=ids.length && typeof name==='string' && name.length<=nameField.maxLength && name.trim() || defaultName
-    myTools = ids.slice()
-    let g = panels.find(g=>g.id==='customPanel')
-    if (!ids.length && g) {
-      g.box.remove(); panels.splice(panels.indexOf(g),1)
-    } else if (ids.length) {
-      if (!g) {
-        panel('customPanel',panelName)
-        g=panels.at(-1); allowGroupMove(g)
+  function renderPanelButtons(g,row){
+    g.items.replaceChildren()
+    for(const id of row.tools){
+      if(!toolCatalog.has(id)&&!templateTools.has(id))continue
+      const b=duplicateTool(id)
+      b.onclick=()=>{
+        const entry=templateTools.get(id)
+        if(entry){dismiss();useRow(entry,false,selection())}
+        else toolCatalog.get(id)?.source.click()
       }
-      g.title=panelName
-      g.trigger.textContent=panelName
-      g.items.setAttribute('aria-label',panelName)
-      g.items.replaceChildren()
-      for(let id of ids){
-        let b=duplicateTool(id)
-        b.onclick=()=>toolCatalog.get(id).source.click()
-        g.items.append(b)
+      g.items.append(b)
+    }
+    if(!g.items.childElementCount){
+      const add=element('button','emptyToolbar',ui('Добавить кнопки'))
+      add.onclick=()=>{$('prefs').click();openPanelEditor(row)}
+      g.items.append(add)
+    }
+  }
+  function renderPanels(){
+    for(const g of [...panels]){
+      if(!standardGroups.includes(g)&&!customPanels.some(row=>row.id===g.id)){
+        g.box.remove(); panels.splice(panels.indexOf(g),1)
       }
     }
-    let known=new Set(panels.map(g=>g.id))
-    hiddenPanels=new Set(hidden.filter(id=>known.has(id)))
+    for(const row of customPanels){
+      let g=panels.find(g=>g.id===row.id)
+      const title=row.name||defaultPanelName(row.id)
+      if(!g){
+        panel(row.id,title)
+        g=panels.at(-1); allowGroupMove(g)
+        g.items.classList.add('customTools')
+      }
+      g.title=title
+      g.trigger.textContent=title
+      g.items.setAttribute('aria-label',title)
+      renderPanelButtons(g,row)
+    }
+    const known=new Set(panels.map(g=>g.id))
+    hiddenPanels=new Set([...hiddenPanels].filter(id=>known.has(id)))
     folded=new Set([...folded].filter(id=>known.has(id)))
     renderVisibility()
+    refreshGroups()
+  }
+  function syncTemplateButtons(rows){
+    updateTemplateTools(rows)
+    for(const row of customPanels){
+      const group=panels.find(g=>g.id===row.id)
+      if(group && row.tools.some(id=>id.startsWith('template:')))renderPanelButtons(group,row)
+    }
   }
   function savePanels(){
     try {
-      localStorage.setItem(panelConfigKey,JSON.stringify({hidden:[...hiddenPanels],custom:myTools,name:panelName}))
+      localStorage.setItem(panelConfigKey,JSON.stringify({hidden:[...hiddenPanels],customPanels:availablePanels(customPanels)}))
       $('panelsWarning').textContent=''
-    } catch { $('panelsWarning').textContent='Изменения действуют до закрытия окна. Хранилище недоступно.' }
+    } catch { $('panelsWarning').textContent=ui('Изменения действуют до закрытия окна. Хранилище недоступно.') }
     refreshGroups(true);saveGroupOrder()
   }
+  function pencilButton(css,title){
+    const edit=element('button',css)
+    edit.type='button'
+    edit.title=title
+    edit.setAttribute('aria-label',title)
+    edit.innerHTML='<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4L4 16Zm10-10 4 4"/></svg>'
+    return edit
+  }
   function renderVisibility(){
-    let list=$('visiblePanels')
+    const list=$('visiblePanels')
     list.replaceChildren()
-    for(let g of panels){
-      let label=element('label'), input=element('input')
+    for(const g of panels){
+      const cell=element('div','panelChoice'),label=element('label'), input=element('input')
       input.type='checkbox';input.checked=!hiddenPanels.has(g.id);input.dataset.panel=g.id
       input.onchange=()=>{
         if(input.checked)hiddenPanels.delete(g.id);else hiddenPanels.add(g.id)
         savePanels()
       }
-      label.append(input,g.title);list.append(label)
+      label.append(input,element('span','',g.title));cell.append(label)
+      const row=customPanels.find(row=>row.id===g.id)
+      if(row){
+        const edit=pencilButton('editPanel',ui('Изменить')+' · '+g.title)
+        edit.dataset.id=g.id
+        edit.onclick=()=>openPanelEditor(row)
+        cell.append(edit)
+      }
+      list.append(cell)
     }
-    $('removeTools').hidden=!myTools.length
-    $('openTools').textContent=myTools.length?'Изменить мою панель':'Создать свою панель'
+    $('openTools').disabled=customPanels.length>=maxPanels
+    $('toolbarCount').textContent=customPanels.length+' / '+maxPanels
   }
+
+  window.addEventListener('storage',event=>{
+    if(event.key!==localKey+'templates')return
+    syncTemplateButtons(getRows('templates'))
+    if(toolbox.open){
+      editingTools=editingTools.filter(key=>toolCatalog.has(key)||templateTools.has(key))
+      showToolCatalog()
+    }
+  })
   function moveTool(key,at){
     let old=editingTools.indexOf(key)
     if(old>=0){editingTools.splice(old,1);if(old<at)at--}
@@ -4093,8 +5064,9 @@
     let b=duplicateTool(id)
     b.draggable=true
     let description=b.title
-    b.title=description+(inPanel?' · Щелчок удаляет · Alt + ←/→ перемещает':' · Нажми или перетащи')
-    b.setAttribute('aria-label',(inPanel?'Убрать ':'Добавить ')+description)
+    b.dataset.description=description
+    b.title=description+(inPanel?ui(' · Щелчок удаляет · Alt + ←/→ перемещает'):ui(' · Нажми или перетащи'))
+    b.setAttribute('aria-label',(inPanel?ui('Убрать '):ui('Добавить '))+description)
     b.onclick=()=>{
       let i=editingTools.indexOf(id)
       if(i===-1)editingTools.push(id);else editingTools.splice(i,1)
@@ -4123,7 +5095,8 @@
     for(let b of $('toolCatalog').querySelectorAll('button')){
       let added=editingTools.includes(b.dataset.key)
       b.setAttribute('aria-pressed',String(added))
-      b.title=toolCatalog.get(b.dataset.key).source.title+(added?' · Уже на панели, нажми для удаления':' · Нажми или перетащи')
+      b.setAttribute('aria-label',(added?ui('Убрать '):ui('Добавить '))+b.dataset.description)
+      b.title=b.dataset.description+(added?ui(' · Уже на панели, нажми для удаления'):ui(' · Нажми или перетащи'))
     }
     $('toolSave').disabled=!editingTools.length
   }
@@ -4155,32 +5128,53 @@
     let at=insertionPoint(e),id=dragKey
     endToolDrag();moveTool(id,at)
   }
-  $('openTools').onclick=()=>{
-    nameField.value=panelName
+  function openPanelEditor(row=null){
+    const id=row?.id||panelIds.find(id=>!customPanels.some(item=>item.id===id))
+    if(!id)return
+    editingPanel=row
+    $('toolHeading').textContent=row?ui('Изменить панель'):ui('Новая панель')
+    $('removeTools').hidden=!row
+    nameField.placeholder=defaultPanelName(id)
+    nameField.value=row?.name||''
     updateNameCount()
-    editingTools=myTools.slice()
-    let list=$('toolCatalog');list.replaceChildren()
+    editingTools=row?row.tools.filter(key=>toolCatalog.has(key)||templateTools.has(key)):[]
+    showToolCatalog();toolbox.showModal();$('toolCatalog').scrollTop=picked.scrollTop=0
+  }
+  function showToolCatalog(){
+    const list=$('toolCatalog');list.replaceChildren()
+    if(templateTools.size){
+      const templates=element('div','tools toolRow templateCatalog')
+      for(const key of templateTools.keys())templates.append(editorTool(key,false))
+      list.append(element('h4','',ui('Шаблоны')),templates)
+    }
     for(let g of standardGroups){
       let row=element('div','tools toolRow')
       for(let [id,item] of toolCatalog)if(item.group===g)row.append(editorTool(id,false))
       list.append(element('h4','',g.title),row)
     }
-    paintPicked();toolbox.showModal();list.scrollTop=picked.scrollTop=0
+    paintPicked()
   }
-  toolbox.onclose=()=>{endToolDrag();$('toolCatalog').replaceChildren();picked.replaceChildren()}
+  $('openTools').onclick=()=>openPanelEditor()
+  toolbox.onclose=()=>{if(!toolbox.open){endToolDrag();editingPanel=null;$('toolCatalog').replaceChildren();picked.replaceChildren()}}
   for(let b of toolbox.querySelectorAll('.close'))b.onclick=()=>toolbox.close()
   $('toolSave').onclick=()=>{
     if(!editingTools.length)return
-    setPanels(editingTools,[...hiddenPanels],nameField.value);savePanels();toolbox.close()
+    const id=editingPanel?.id||panelIds.find(id=>!customPanels.some(item=>item.id===id))
+    if(!id)return
+    const row={id,name:nameField.value.trim(),tools:editingTools.slice()}
+    if(editingPanel)customPanels[customPanels.indexOf(editingPanel)]=row
+    else customPanels.push(row)
+    renderPanels();savePanels();toolbox.close()
+    $('visiblePanels').querySelector('[data-id="'+id+'"]')?.focus()
   }
   $('removeTools').onclick=()=>{
-    if(!myTools.length || !confirm('Удалить панель «'+panelName+'»? Стандартные разделы останутся без изменений.'))return
-    setPanels([],[...hiddenPanels]);savePanels();$('openTools').focus()
+    if(!editingPanel)return
+    const name=editingPanel.name||defaultPanelName(editingPanel.id)
+    if(!confirm(ui('Удалить панель «')+name+ui('»? Стандартные разделы останутся без изменений.')))return
+    customPanels=customPanels.filter(row=>row!==editingPanel)
+    renderPanels();savePanels();toolbox.close();$('openTools').focus()
   }
-  initPanels()
-  restoreGroupOrder()
-  standardGroups.forEach(allowGroupMove)
-  refreshGroups()
+
   const substitutions = {':=':'≔', '!=': '≠', '<=': '≤', '>=': '≥', '=>': '⇒', '≤>': '⇔', '->': '→', '+-': '±', 'oo': '∞'}
   for (let [pair, sign] of Object.entries(substitutions)) {
     let tr = $('quickPairs').insertRow()
@@ -4221,8 +5215,8 @@
     function rank(t) {return t === command ? 0 : t.toLowerCase() === q ? 1 : t.startsWith(command) ? 2 : 3}
     if (pick >= choices.length) pick = 0
     popup.replaceChildren(); popup.hidden = false
-    let head = document.createElement('div'); head.textContent = bs + command + (choices.length ? '' : '  ·  Нет совпадений'); popup.append(head)
-    choices.forEach((t, i) => {let b = btn('suggest', bs + t, 'Вставить', () => commit(t)); let span = document.createElement('span'); if (personal.has(t)) {span.className = 'personal'; span.textContent = personal.get(t).name; b.title = 'Шаблон «' + span.textContent + '»'} else span.textContent = symbols.get(t) || templates[t==='brackets'?'square':t]?.[0] || t; b.append(span); b.classList.toggle('on', i === pick)})
+    let head = document.createElement('div'); head.textContent = bs + command + (choices.length ? '' : ui('  ·  Нет совпадений')); popup.append(head)
+    choices.forEach((t, i) => {let b = btn('suggest', bs + t, ui('Вставить'), () => commit(t)); let span = document.createElement('span'); if (personal.has(t)) {span.className = 'personal'; span.textContent = personal.get(t).name; b.title = ui('Шаблон «') + span.textContent + ui('»')} else span.textContent = symbols.get(t) || ui(templates[t==='brackets'?'square':t]?.[0]) || t; b.append(span); b.classList.toggle('on', i === pick)})
     if (menuPlaced) return
     menuPlaced = true
     popup.classList.toggle('withTemplates', personal.size > 0)
@@ -4403,7 +5397,7 @@
       z.classList.add('radical'); z.degreeRef = t === 'root' ? args[0] : null; return z
     }
     if (t === 'lim' || t === 'log') {let op = m('mi', t), gap = m('mspace'); gap.setAttribute('width', '0.26em'); return m('mrow', args[0].length || a === args[0] ? m(t === 'lim' ? 'munder' : 'msub', op, x) : op, gap)}
-    if (big[t]) return m(t == 'int' ? 'msubsup' : 'munderover', m('mo', big[t]), x, y);
+    if (big[t]) return m((t === 'int' || t === 'oint') ? 'msubsup' : 'munderover', m('mo', big[t]), x, y);
     if (['sup', 'sub', 'frac', 'sqrt'].includes(t)) return m('m' + t, ...v)
     let inner = x; if (t.endsWith('matrix') || t === 'cases') {inner = m('mtable'); if (t === 'cases') inner.setAttribute('columnalign', 'left'); for (let j = 0; j < v.length; j += c)inner.append(m('mtr', ...v.slice(j, j + c).map(z => m('mtd', z))))}
     if (t === "cases") return m("mrow", m("mo", "{"), inner); let h = pairs[t]; return h ? m('mrow', m('mo', h[0]), inner, m('mo', h[1])) : inner
@@ -4424,24 +5418,24 @@
   for (let ch of 'RNZQC') symbols.set(ch, symbols.get('mathbb{' + ch + '}'))
   function parseMath(str) {
     let i = 0, depth = 0
-    const error = msg => {throw Error(msg + ' (позиция ' + (i + 1) + ')')}
+    const error = msg => {throw Error(msg + ui(' (позиция ') + (i + 1) + ')')}
     const skip = () => {while (/\s/.test(str[i] || '')) i++}
     function take(t) {if (str.startsWith(t, i)) {i += t.length; return true} return false}
-    function need(t) {if (!take(t)) error('Ожидается ' + t)}
+    function need(t) {if (!take(t)) error(ui('Ожидается ') + t)}
     const block = (t, args, c = 1) => ({t, args, c, r: args.length / c})
-    function arg() {skip(); if (i >= str.length || str[i] === '}') error('Нужен аргумент'); if (++depth > 80) error('Слишком много вложений'); let v = atom(); depth--; return v}
+    function arg() {skip(); if (i >= str.length || str[i] === '}') error(ui('Нужен аргумент')); if (++depth > 80) error(ui('Слишком много вложений')); let v = atom(); depth--; return v}
     function atom() {
       if (take(':=')) return ['≔']
       if (take('{')) {let v = seq('}'); need('}'); return v}
-      if (!take(bs)) {if ('^_&'.includes(str[i])) error('Неожиданный знак ' + str[i]); let ch = String.fromCodePoint(str.codePointAt(i)); i += ch.length; return [ch]}
-      if (i >= str.length) error('Не закончена команда')
+      if (!take(bs)) {if ('^_&'.includes(str[i])) error(ui('Неожиданный знак ') + str[i]); let ch = String.fromCodePoint(str.codePointAt(i)); i += ch.length; return [ch]}
+      if (i >= str.length) error(ui('Не закончена команда'))
       let cmd = str.slice(i).match(/^[a-zA-Z]+/)?.[0] || str[i]; i += cmd.length
       if (symbols.has(cmd) && cmd !== 'lvert') return [symbols.get(cmd)]
       if ('{}$#%&_'.includes(cmd)) return [cmd]
       if ([',', ';', ':', ' '].includes(cmd)) return [' ']
       if (cmd === '!') return []
-      if (cmd === 'mathbb') {let v = arg().join(''); let ch = symbols.get('mathbb{' + v + '}'); if (!ch) error('Неизвестное множество ' + v); return [ch]}
-      if (cmd === 'text') {skip(); need('{'); let j = str.indexOf('}', i); if (j < 0) error('Нужна закрывающая скобка'); let value = str.slice(i, j); i = j + 1; return [{t: 'text', value, args: []}]}
+      if (cmd === 'mathbb') {let v = arg().join(''); let ch = symbols.get('mathbb{' + v + '}'); if (!ch) error(ui('Неизвестное множество ') + v); return [ch]}
+      if (cmd === 'text') {skip(); need('{'); let j = str.indexOf('}', i); if (j < 0) error(ui('Нужна закрывающая скобка')); let value = str.slice(i, j); i = j + 1; return [{t: 'text', value, args: []}]}
       if (cmd === 'underbrace') {let body = arg(); skip(); return [block(cmd, [body, take('_') ? arg() : []])]}
       if (cmd === 'xrightarrow') return [block(cmd, [arg()])]
       if (cmd === 'binom') return [block('binom', [arg(), arg()])]
@@ -4463,21 +5457,21 @@
         skip(); let t = Object.keys(delimiters).find(t => take(delimiters[t][0].trim())), closing = t ? delimiters[t][1].trim() : ''
         if (!t && take('\\|')) {t = 'norm'; closing = '\\|'}
         if (!t && take('\\Vert')) {t = 'norm'; closing = '\\Vert'}
-        if (!t) error('Неизвестные скобки')
+        if (!t) error(ui('Неизвестные скобки'))
         let v = seq('\\right'); need('\\right'); skip(); need(closing)
         return [block(t, [v])]
       }
       if (cmd === 'begin') {
-        skip(); let name = str.slice(i).match(/^\{([pbv]?matrix|cases|aligned)\}/); if (!name) error('Поддерживаются matrix, pmatrix, bmatrix, vmatrix, aligned и cases')
+        skip(); let name = str.slice(i).match(/^\{([pbv]?matrix|cases|aligned)\}/); if (!name) error(ui('Поддерживаются matrix, pmatrix, bmatrix, vmatrix, aligned и cases'))
         i += name[0].length; let end = '\\end{' + name[1] + '}', args = [], cols = 0, n = 0
         for (; ;) {
           args.push(seq(end, true)); n++; if (take('&')) continue
-          if (!cols) cols = n; if (n !== cols) error('В строках матрицы разное число ячеек'); n = 0
+          if (!cols) cols = n; if (n !== cols) error(ui('В строках матрицы разное число ячеек')); n = 0
           if (take(end)) break; need('\\\\'); skip(); if (take(end)) break
         }
         return [block(name[1], args, cols)]
       }
-      error('Нет поддержки команды ' + bs + cmd)
+      error(ui('Нет поддержки команды ') + bs + cmd)
     }
     function seq(end = '', matrix = false) {
       let v = []
@@ -4507,9 +5501,10 @@
     return seq()
   }
   function detectSource(text, plainPaste = false) {
-    if (!text.trim()) return text.split('')
+    // A standalone infinity inserted in plain text should survive a source round trip.
+    if (!text.trim() || text.trim() === '∞') return text.split('')
     const command = /\\[A-Za-z]+/
-    const formula = /[_^=+*/<>∑∫√≤≥∞→∈≠]|[A-Za-z0-9)]\s*-\s*[\dA-Za-z(]/
+    const formula = /[_^=+*/<>∑∏∐∫∮√≤≥∞→∈≠]|[A-Za-z0-9)]\s*-\s*[\dA-Za-z(]/
     function looksMath(t) {
       if (!t.trim()) return false
       if (/[\u0400-\u04ff]/.test(t)) return false
@@ -4546,7 +5541,7 @@
     nodes.push(span)
   }
   function readStyled(str, fmt = 0, depth = 0) {
-    if (depth > 24) throw Error('Слишком много вложенных стилей')
+    if (depth > 24) throw Error(ui('Слишком много вложенных стилей'))
     let out = []
     for (let i = 0; i < str.length;) {
       let token = str[i] === bs && str.slice(i).match(/^\\(textbf|textit|underline|colorbox\{(yellow|green|pink|cyan)\})\{/)
@@ -4557,7 +5552,7 @@
           if (str[k] === '{') d++
           if (str[k] === '}') d--
         }
-        if (d) throw Error('Закрой фигурную скобку оформления')
+        if (d) throw Error(ui('Закрой фигурную скобку оформления'))
         let v = token[2] ? (fmt & 7) | (colors.indexOf(token[2]) << 3) : fmt | (1 << decorators.indexOf(token[1]))
         out.push(...readStyled(str.slice(j, k - 1), v, depth + 1)); i = k; continue
       }
@@ -4597,7 +5592,7 @@
   formatButton(menu, 'Убрать оформление', 0)
   const alignMenu = element('div')
   alignMenu.id = 'alignMenu'; alignMenu.hidden = true; alignMenu.setAttribute('role', 'group')
-  alignMenu.setAttribute('aria-label', 'Выравнивание формулы'); document.body.append(alignMenu)
+  alignMenu.setAttribute('aria-label', 'Действия с формулой'); document.body.append(alignMenu)
   let alignTarget
   function standalone(list, i) {
     return (i === 0 || list[i - 1] === '\n') && (i === list.length - 1 || list[i + 1] === '\n')
@@ -4678,17 +5673,25 @@
   for (let [mode, label] of [['', 'В строке'], ['center', 'По центру'], ['equals', 'По знаку =']]) {
     let b = element('button', '', label); b.dataset.layout = mode; b.onclick = () => changeLayout(mode); alignMenu.append(b)
   }
+  const saveFormulaButton=element('button','','Сохранить шаблон')
+  saveFormulaButton.id='saveFormulaTemplate'
+  saveFormulaButton.onclick=()=>{
+    alignMenu.hidden=true
+    if(Array.isArray(doc[alignTarget]))quickSaveTemplate([doc[alignTarget]])
+  }
+  alignMenu.append(saveFormulaButton)
   function showAlignment(e, eq) {
     e.preventDefault(); menu.hidden = true; dismiss()
     alignTarget = +eq.dataset.id
     let item = doc[alignTarget], block = alignedBlock(item), center = item.layout === 'center'
     let [l, h] = neighbours(alignTarget)
     let canAlign = block || item.includes('=') && (l !== h || item.indexOf('=') !== item.lastIndexOf('='))
-    for (let b of alignMenu.children) {
+    saveFormulaButton.disabled=!item.length
+    for (let b of alignMenu.querySelectorAll('[data-layout]')) {
       let mode = b.dataset.layout
       b.setAttribute('aria-pressed', mode === 'center' ? center : mode === 'equals' ? !!block : !center && !block)
       b.disabled = mode === 'equals' && !canAlign
-      b.title = b.disabled ? 'Нужны два знака = в одной формуле или равенства на соседних строках' : ''
+      b.title = b.disabled ? ui('Нужны два знака = в одной формуле или равенства на соседних строках') : ''
     }
     alignMenu.hidden = false
     alignMenu.style.left = Math.max(5, Math.min(e.clientX, innerWidth - alignMenu.offsetWidth - 6)) + 'px'
@@ -4722,7 +5725,7 @@
       if (match.index && t[match.index - 1] === bs) continue
       let open = match[0], end = open === '\\(' ? '\\)' : open === '\\[' ? '\\]' : open
       let j = t.indexOf(end, re.lastIndex); while (j >= 0 && t[j - 1] === bs && end[0] === '$') j = t.indexOf(end, j + 1)
-      if (j < 0) throw Error('Добавь закрывающий разделитель ' + end)
+      if (j < 0) throw Error(ui('Добавь закрывающий разделитель ') + end)
       let body = parseMath(t.slice(re.lastIndex, j))
       if (open === '\\[' || open === '$$') body.layout = 'center'
       parts.push(...readStyled(t.slice(cursor, match.index)), body)
@@ -4740,16 +5743,39 @@
     mirror.scrollTop = tex.scrollTop; mirror.scrollLeft = tex.scrollLeft
   }
   function colorCode() {
-    let src = tex.value, frag = document.createDocumentFragment(), i = 0
-    for (const match of src.matchAll(/(\\(?:[A-Za-z]+|.))|([{}\[\]()])|(\d+(?:\.\d+)?)|([=+\-*/^_<>|&$])/gu)) {
-      const token = document.createElement('span')
-      token.className = match[1] ? 'cmd' : match[2] ? 'brc' : match[3] ? 'num' : 'op'
-      token.textContent = match[0]
-      frag.append(src.slice(i, match.index), token)
-      i = match.index + match[0].length
+    const src = tex.value
+    // Keep a single shaping run so fractional character widths match the textarea.
+    const text = src + '\u200b'
+    if (mirror.textContent !== text) {
+      const pattern = /(\\(?:[A-Za-z]+|.))|([{}\[\]()])|(\d+(?:\.\d+)?)|([=+\-*/^_<>|&$])/gu
+      const names = ['cmd', 'brc', 'num', 'op']
+      const kind = m => names[m[1] ? 0 : m[2] ? 1 : m[3] ? 2 : 3]
+      if (CSS.highlights && globalThis.Highlight && globalThis.StaticRange) {
+        const node = document.createTextNode(text)
+        mirror.replaceChildren(node)
+        const colors = Object.fromEntries(names.map(name => [name, new Highlight()]))
+        for (const match of src.matchAll(pattern)) {
+          colors[kind(match)].add(new StaticRange({
+            startContainer: node, startOffset: match.index,
+            endContainer: node, endOffset: match.index + match[0].length
+          }))
+        }
+        for (const name of names) CSS.highlights.set('tex-' + name, colors[name])
+      } else {
+        const frag = document.createDocumentFragment()
+        let i = 0
+        for (const match of src.matchAll(pattern)) {
+          const token = document.createElement('span')
+          token.className = kind(match)
+          token.textContent = match[0]
+          frag.append(src.slice(i, match.index), token)
+          i = match.index + match[0].length
+        }
+        frag.append(text.slice(i))
+        mirror.replaceChildren(frag)
+      }
     }
-    frag.append(src.slice(i) + '\u200b')
-    mirror.replaceChildren(frag); scrollCode()
+    scrollCode()
   }
   tex.onscroll = scrollCode
   new ResizeObserver(scrollCode).observe(tex)
@@ -4767,14 +5793,14 @@
   codeSize.ondblclick = () => {codeDrag = null; tex.style.height = ''; writeLocal('codeHeight', 90)}
   let dirty = false
   function sync() {queueDraft(); lock(false); let value = output(doc, true); if (tex.value !== value) tex.value = value; colorCode(); $('copy').disabled = !tex.value.trim(); dirty = false; $('error').textContent = ''; $('discard').disabled = true}
-  function pending() {unpin(); CSS.highlights?.delete('codeLink'); colorCode(); queueDraft(); lock(true); $('copy').disabled = !tex.value.trim(); dirty = true; $('discard').disabled = false; $('error').textContent = 'Чтобы вернуться, примени или отмени правки.'}
+  function pending() {unpin(); CSS.highlights?.delete('codeLink'); colorCode(); queueDraft(); lock(true); $('copy').disabled = !tex.value.trim(); dirty = true; $('discard').disabled = false; $('error').textContent = ui('Чтобы вернуться, примени или отмени правки.')}
   tex.oninput = () => {pending(); flushDraft()}
   $('discard').onclick = () => {sync(); flushDraft()}
   function applySource() {
     try {
       if (!dirty && tex.value === output(doc)) {draw(); return true}
       let items = parseMessage(tex.value)
-      dirty = false; lock(false); edit(() => {doc = items; active = -1; a = root = []; p = 0; pos = doc.length}); $('status').textContent = 'Применено'; return true
+      dirty = false; lock(false); edit(() => {doc = items; active = -1; a = root = []; p = 0; pos = doc.length}); $('status').textContent = ui('Применено'); return true
     } catch (e) {$('error').textContent = e.message; tex.focus(); return false}
   }
   $('apply').onclick = applySource
@@ -4820,14 +5846,14 @@
     e.clipboardData.setData('text/plain', text)
     e.clipboardData.setData('application/x-formula-editor', 'fragment')
     if (e.type === 'cut') edit(() => {if (active < 0) replace(x, y, ''); else if (r) dropMath(); else {root = a = []; doc[active] = root; p = 0; mark = null} })
-    $('status').textContent = e.type === 'cut' ? 'Вырезано' : 'Скопировано'
+    $('status').textContent = e.type === 'cut' ? ui('Вырезано') : ui('Скопировано')
   }
   f.onpaste = e => {
     e.preventDefault(); let t = e.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n'); if (!t) return
     let items
     if (clip && clip.text === t && e.clipboardData.getData('application/x-formula-editor')) items = structuredClone(clip.list)
     else try {items = parseMessage(t, active >= 0 ? 'math' : 'paste')}
-    catch (err) {if (active >= 0) {$('status').textContent = 'Проверь код в панели LaTeX'; return } items = t.split('')}
+    catch (err) {if (active >= 0) {$('status').textContent = ui('Проверь код в панели LaTeX'); return } items = t.split('')}
     if (active >= 0) {let v = items.flatMap(n => Array.isArray(n) ? n : [n === '\n' ? ' ' : n.ch ?? n]); edit(() => {dropMath(); if (a === root && !root.length && items.length === 1 && items[0]?.layout === 'center') root.layout = 'center'; a.splice(p, 0, ...v); p += v.length})}
     else {let [x, y] = selection(); edit(() => {doc = doc.slice(0, x).concat(items, doc.slice(y)); pos = x + items.length})}
   }
@@ -5114,7 +6140,7 @@
     doc.forEach((item, i) => {if (typeof item === 'string') {buf += item; return } flush(); if (item.ch) {appendStyle(nodes, item); return } let z = document.createElement('span'); z.className = 'eq' + (i === active ? ' active' : ''); z.dataset.id = i; z.contentEditable = 'false'; let math = m('math', row(item)); math.setAttribute('displaystyle', 'true'); z.append(math); nodes.push(z)})
     flush(); nodes.push(document.createElement('br')); f.replaceChildren(...nodes); radicals()
     f.classList.toggle('empty', !doc.length); f.classList.toggle('math', active >= 0)
-    $('mode').title = active < 0 ? 'Ctrl + M' : 'Esc'; $('mode').textContent = active < 0 ? '+ Формула' : 'К тексту →'
+    $('mode').title = active < 0 ? 'Ctrl + M' : 'Esc'; $('mode').textContent = active < 0 ? ui('+ Формула') : ui('К тексту →')
     if (!reverse) sync(); paint(); structureFocus(); lightVariables(); if (reverse) return; $('status').textContent = ''; $('copy').disabled = !$('tex').value.trim(); $('undo').disabled = !back.length; $('redo').disabled = !ahead.length;
     let target = pos; f.focus({preventScroll: true}); pos = target; caret(pos); toCode()
     let c = f.querySelector('.caret'); if (c) c.scrollIntoView({block: 'nearest', inline: 'nearest'})
@@ -5124,7 +6150,7 @@
     if (e.button === 2) {if (e.target.closest('.eq')) e.preventDefault(); return } mark = null; drag = null;
     let eq = e.target.closest('.eq')
     if (eq && active >= 0 && active !== +eq.dataset.id && !root.length) {let j = +eq.dataset.id; doc.splice(active, 1); eq.dataset.id = j - Number(active < j)}
-    if (!eq) {if (active >= 0 && root.length) {removeContext(); f.querySelectorAll('.same').forEach(z => z.classList.remove('same')); queueDraft(); f.querySelectorAll('.match').forEach(z => z.classList.remove('match')); f.querySelector('.active')?.classList.remove('active'); f.querySelector('.caret')?.remove(); for (let z of f.querySelectorAll('mroot')) if (z.degreeRef && !z.degreeRef.length) {let q = m('msqrt', z.firstElementChild); q.classList.add('radical'); q.degreeRef = z.degreeRef; q.setAttribute('data-structure', 'root'); q.setAttribute('data-i', z.getAttribute('data-i')); z.replaceWith(q)} radicals(); active = -1; root = a = []; p = 0; f.classList.remove('math'); $('mode').title = 'Ctrl + M'; $('mode').textContent = '+ Формула'} else if (active >= 0) leave(); return }
+    if (!eq) {if (active >= 0 && root.length) {removeContext(); f.querySelectorAll('.same').forEach(z => z.classList.remove('same')); queueDraft(); f.querySelectorAll('.match').forEach(z => z.classList.remove('match')); f.querySelector('.active')?.classList.remove('active'); f.querySelector('.caret')?.remove(); for (let z of f.querySelectorAll('mroot')) if (z.degreeRef && !z.degreeRef.length) {let q = m('msqrt', z.firstElementChild); q.classList.add('radical'); q.degreeRef = z.degreeRef; q.setAttribute('data-structure', 'root'); q.setAttribute('data-i', z.getAttribute('data-i')); z.replaceWith(q)} radicals(); active = -1; root = a = []; p = 0; f.classList.remove('math'); $('mode').title = 'Ctrl + M'; $('mode').textContent = ui('+ Формула')} else if (active >= 0) leave(); return }
     e.preventDefault(); active = pos = +eq.dataset.id; root = doc[active]; index()
     let hit = e.target.closest('.radical'); if (hit?.degreeRef && e.clientX < hit.firstElementChild.getBoundingClientRect().left && !hit.children[1]?.contains(e.target)) {a = hit.degreeRef; p = a.length; draw(); return }
     let z = e.target.closest('[data-i]'), s = e.target.closest('[data-s]')
@@ -5143,6 +6169,7 @@
     try {let raw = localStorage.getItem(localKey + key); return raw ? JSON.parse(raw, unpackAlignment) : empty} catch {return empty}
   }
   function writeLocal(key, value) {
+    if(key==='templates')syncTemplateButtons(value)
     try {localStorage.setItem(localKey + key, JSON.stringify(value, packAlignment)); volatileData.delete(key); return true}
     catch {volatileData.set(key, value); return false}
   }
@@ -5165,7 +6192,7 @@
     lightVariables()
     html.classList.toggle('dark', !!stylePrefs.dark)
     window.chrome?.webview?.postMessage(stylePrefs.dark?'theme:dark':'theme:light')
-    $('theme').title = stylePrefs.dark ? 'Включить светлую тему' : 'Включить тёмную тему'
+    $('theme').title = stylePrefs.dark ? ui('Включить светлую тему') : ui('Включить тёмную тему')
     $('theme').setAttribute('aria-label', $('theme').title)
     for (let id of ['day', 'night']) {
       let chosen = id === 'night' ? stylePrefs.dark : !stylePrefs.dark
@@ -5174,10 +6201,10 @@
     for (let name of ['Text', 'Math', 'Line']) {
       let input = $('font' + name); input.value = stylePrefs[name]; let n = input.valueAsNumber
       input.style.setProperty('--progress', 100 * (n - input.min) / (input.max - input.min) + '%')
-      $('value' + name).textContent = n.toLocaleString('ru-RU') + (name === 'Line' ? '' : ' px')
+      $('value' + name).textContent = n.toLocaleString(displayLocale()) + (name === 'Line' ? '' : ' px')
       html.style.setProperty(name === 'Line' ? '--leading' : '--' + name.toLowerCase(), n + (name === 'Line' ? '' : 'px'))
     }
-    if (save && !writeLocal('settings', stylePrefs)) $('status').textContent = storageWarning
+    if (save && !writeLocal('settings', stylePrefs)) $('status').textContent = ui(storageWarning)
   }
   for (let id of ['variables', 'blocks']) $(id).onchange = () => {stylePrefs[id] = $(id).checked; applyPrefs()}
   for (let name of ['Text', 'Math', 'Line']) $('font' + name).oninput = e => {stylePrefs[name] = e.target.valueAsNumber; applyPrefs(); radicals()}
@@ -5187,7 +6214,7 @@
   $('night').onclick = () => {stylePrefs.dark = true; applyPrefs()}
   $('prefs').onclick = () => {
     renderVisibility()
-    $('backupStatus').textContent = editingTemplate ? 'Заверши редактирование шаблона, чтобы восстановить данные. Экспорт включает последнюю сохранённую версию.' : ''
+    $('backupStatus').textContent = editingTemplate ? ui('Заверши редактирование шаблона, чтобы восстановить данные. Экспорт включает последнюю сохранённую версию.') : ''
     $('importJSON').disabled = !!editingTemplate
     prefs.showModal()
   }
@@ -5197,7 +6224,6 @@
   }
   const codeHeight = readLocal('codeHeight', 90)
   if (Number.isFinite(codeHeight) && codeHeight >= 60) tex.style.height = codeHeight + 'px'
-  applyPrefs(false)
   function getRows(key) {
     let data = readLocal(key, [])
     return Array.isArray(data) ? data.filter(r => r && Array.isArray(r.items)).map(r => ({...r, items: upgradeRows(r.items)})) : []
@@ -5215,7 +6241,15 @@
   let shelfKey = '', anchorPos = null, optionsForSave = []
   const removedEntries = new Map()
   let shelfOrder = []
-  function resetRemoved() {removedEntries.clear(); shelfOrder = []}
+  function resetRemoved() {
+    // Leave the original positions intact until the template deletion can no longer be undone.
+    if(shelfKey==='templates' && removedEntries.size){
+      customPanels=availablePanels(customPanels)
+      savePanels()
+      renderPanels()
+    }
+    removedEntries.clear(); shelfOrder = []
+  }
   shelf.addEventListener('close', () => {if (!shelf.open && !editingTemplate) resetRemoved()})
   function orderedEntries(rows) {
     if (!removedEntries.size) {shelfOrder = rows.map(r => r.id); return rows}
@@ -5239,14 +6273,14 @@
     if (conflict) entry.shortcut = ''
     let all = orderedEntries(rows)
     removedEntries.delete(id)
-    writeShelf(all.filter(r => !removedEntries.has(r.id)), conflict ? 'Шаблон восстановлен без команды. Она уже занята.' : '')
+    writeShelf(all.filter(r => !removedEntries.has(r.id)), conflict ? ui('Шаблон восстановлен без команды. Она уже занята.') : '')
   }
   function openShelf(key) {
     resetRemoved()
     shelfKey = key
     let isTpl = key === 'templates'
     anchorPos = selection()
-    $('storeTitle').textContent = isTpl ? 'Шаблоны' : 'История сообщений'
+    $('storeTitle').textContent = isTpl ? ui('Шаблоны') : ui('История сообщений')
     $('saveArea').hidden = !isTpl; $('histArea').hidden = isTpl
     $('titleInput').value = ''; $('notice').textContent = ''
     $('shortcutInput').value = ''; $('searchTpl').value = $('searchHistory').value = ''
@@ -5258,11 +6292,11 @@
     }
     if (isTpl) {
       let [x, y] = anchorPos, r = rangeMath()
-      if (active >= 0 && r) offer('Выделение', [mathFragment(r)])
-      if (active < 0 && x !== y) offer('Выделение', doc.slice(x, y))
-      if (active >= 0 && doc.length > 1) offer('Текущая формула', [root])
-      offer('Всё сообщение', snapshot())
-      if (!optionsForSave.length) $('scope').add(new Option('Поле пусто', ''))
+      if (active >= 0 && r) offer(ui('Выделение'), [mathFragment(r)])
+      if (active < 0 && x !== y) offer(ui('Выделение'), doc.slice(x, y))
+      if (active >= 0 && doc.length > 1) offer(ui('Текущая формула'), [root])
+      offer(ui('Всё сообщение'), snapshot())
+      if (!optionsForSave.length) $('scope').add(new Option(ui('Поле пусто'), ''))
       for (let id of ['makeTemplate', 'titleInput', 'shortcutInput', 'scope']) $(id).disabled = !optionsForSave.length
     }
     shelf.showModal(); listShelf(); $('entries').scrollTop = 0
@@ -5270,20 +6304,48 @@
   $('saved').onclick = () => openShelf('templates')
   $('recent').onclick = () => openShelf('history')
   function writeShelf(rows, msg) {
-    $('notice').textContent = writeLocal(shelfKey, rows) ? msg : storageWarning
+    $('notice').textContent = writeLocal(shelfKey, rows) ? msg : ui(storageWarning)
     listShelf()
+  }
+  const quickNotice=element('div')
+  quickNotice.id='quickNotice'
+  quickNotice.setAttribute('role','status')
+  document.body.append(quickNotice)
+  let noticeTimer
+  function reportTemplate(message){
+    clearTimeout(noticeTimer)
+    quickNotice.textContent=message
+    noticeTimer=setTimeout(()=>{quickNotice.textContent=''},2600)
+  }
+  function nextTemplateName(rows){
+    const names=new Set(rows.map(row=>row.name))
+    let n=rows.length+1
+    while(names.has(ui('Шаблон ')+n))n++
+    return ui('Шаблон ')+n
+  }
+  function templateAtCursor(){
+    if(active>=0)return [mathFragment(rangeMath())]
+    const [start,end]=selection()
+    return start===end ? snapshot() : doc.slice(start,end)
+  }
+  function quickSaveTemplate(items){
+    if(dirty)return
+    if(!output(items).trim())return reportTemplate(ui('Нечего сохранять'))
+    const rows=getRows('templates'),name=nextTemplateName(rows)
+    rows.unshift({...newRow(items,name),shortcut:''})
+    reportTemplate(writeLocal('templates',rows)?ui('Шаблон сохранён')+' · '+name:ui(storageWarning))
   }
   $('saveForm').onsubmit = e => {
     e.preventDefault()
     let items = optionsForSave[+$('scope').value]
     if (!items) return
-    let rows = getRows('templates'), name = $('titleInput').value.trim() || 'Шаблон ' + (rows.length + 1)
+    let rows = getRows('templates'), name = $('titleInput').value.trim() || nextTemplateName(rows)
     let shortcut = validateShortcut($('shortcutInput'), rows)
     if (shortcut === null) return
     rows.unshift({...newRow(items, name), shortcut})
-    if (!writeLocal(shelfKey, rows)) {$('notice').textContent = storageWarning; return }
+    if (!writeLocal(shelfKey, rows)) {$('notice').textContent = ui(storageWarning); return }
     $('titleInput').value = $('shortcutInput').value = $('searchTpl').value = ''
-    $('notice').textContent = 'Шаблон сохранён'; listShelf(); $('entries').scrollTop = 0
+    $('notice').textContent = ui('Шаблон сохранён'); listShelf(); $('entries').scrollTop = 0
 
   }
   let editingTemplate = null
@@ -5323,16 +6385,16 @@
   $('templateEdit').onsubmit = e => {
     e.preventDefault()
     let name = $('editTitle').value.trim(), error = $('editError')
-    if (!name) {error.textContent = 'Введи название шаблона.'; $('editTitle').focus(); return }
-    if (dirty && !applySource()) {error.textContent = 'Исправь ошибку в LaTeX или отмени правки кода.'; return }
+    if (!name) {error.textContent = ui('Введи название шаблона.'); $('editTitle').focus(); return }
+    if (dirty && !applySource()) {error.textContent = ui('Исправь ошибку в LaTeX или отмени правки кода.'); return }
     let items = snapshot()
-    if (!output(items).trim()) {error.textContent = 'Добавь текст или формулу.'; f.focus(); return }
+    if (!output(items).trim()) {error.textContent = ui('Добавь текст или формулу.'); f.focus(); return }
     let rows = getRows('templates'), row = rows.find(r => r.id === editingTemplate.entry.id)
-    if (!row) {error.textContent = 'Шаблон уже удалён. Скопируй содержимое перед выходом.'; return }
+    if (!row) {error.textContent = ui('Шаблон уже удалён. Скопируй содержимое перед выходом.'); return }
     row.name = name; row.items = items
     let ok = writeLocal('templates', rows)
     $('searchTpl').value = ''
-    finishTemplateEdit(ok ? 'Изменения сохранены' : storageWarning)
+    finishTemplateEdit(ok ? ui('Изменения сохранены') : ui(storageWarning))
   }
   function useRow(entry, replaceAll, where = anchorPos) {
     let list = structuredClone(entry.items), [x, y] = where
@@ -5374,34 +6436,67 @@
     if (v.startsWith(bs)) v = v.slice(1)
     let key = v.toLowerCase()
     let other = rows.find(r => r.id !== id && r.shortcut?.toLowerCase() === key)
-    let error = !/^[a-zA-Z]{1,20}$/.test(v) ? 'Используй от 1 до 20 латинских букв.' :
-      reservedCommands.has(key) ? 'Команда ' + bs + v + ' уже занята редактором.' :
-        other ? 'Команда занята шаблоном «' + other.name + '».' : ''
+    let error = !/^[a-zA-Z]{1,20}$/.test(v) ? ui('Используй от 1 до 20 латинских букв.') :
+      reservedCommands.has(key) ? ui('Команда ') + bs + v + ui(' уже занята редактором.') :
+        other ? ui('Команда занята шаблоном «') + other.name + ui('».') : ''
     if (!error) return v
     $('notice').textContent = error; input.focus(); input.select(); return null
   }
+  function templateNameControl(top,entry){
+    const name=element('div','templateName')
+    const edit=pencilButton('renameTemplate',ui('Переименовать шаблон')+' · '+entry.name)
+    name.append(element('span','',entry.name),edit)
+    top.append(name)
+    edit.onclick=()=>{
+      const original=[...top.childNodes], form=element('form','renameForm'), input=element('input')
+      const done=element('button','primary',ui('Готово')), cancel=element('button','',ui('Отмена'))
+      input.value=entry.name
+      input.maxLength=$('editTitle').maxLength
+      input.autocomplete='off'
+      input.setAttribute('aria-label',ui('Название шаблона'))
+      cancel.type='button'
+      cancel.onclick=()=>{top.replaceChildren(...original);$('notice').textContent='';edit.focus()}
+      form.onkeydown=e=>{
+        if(e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopPropagation();cancel.click()}
+      }
+      form.onsubmit=e=>{
+        e.preventDefault()
+        const value=input.value.trim()
+        if(!value){$('notice').textContent=ui('Введи название шаблона.');input.focus();return}
+        const rows=getRows('templates'), row=rows.find(item=>item.id===entry.id)
+        if(!row){listShelf();return}
+        if(value===row.name){cancel.click();return}
+        row.name=value
+        writeShelf(rows,ui('Изменения сохранены'))
+      }
+      $('notice').textContent=''
+      form.append(input,done,cancel)
+      top.replaceChildren(form)
+      input.select()
+    }
+  }
   function shortcutControl(top, entry) {
-    let b = element('button', 'shortcut', entry.shortcut ? bs + entry.shortcut : '+ Команда')
-    b.title = 'Назначить или изменить команду'
+    let b = element('button', 'shortcut', entry.shortcut ? bs + entry.shortcut : ui('+ Команда'))
+    b.title = ui('Назначить или изменить команду')
     let group = element('div', 'shortcutGroup')
     group.append(b); top.append(group)
     if (entry.shortcut) {
       let remove = element('button', 'detach')
       remove.innerHTML = '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.5 3.5l9 9m0-9-9 9"/></svg>'
-      remove.title = 'Снять команду ' + bs + entry.shortcut
+      remove.title = ui('Снять команду ') + bs + entry.shortcut
       remove.setAttribute('aria-label', remove.title)
       remove.onclick = () => {
         let rows = getRows('templates'), row = rows.find(r => r.id === entry.id)
         if (!row || row.shortcut !== entry.shortcut) {listShelf(); return }
         row.shortcut = ''
-        writeShelf(rows, 'Команда снята')
+        writeShelf(rows, ui('Команда снята'))
       }
       group.append(remove)
     }
     b.onclick = () => {
-      let form = element('form', 'editShortcut'), input = element('input'), done = element('button', 'primary', 'Готово'), cancel = element('button', '', 'Отмена')
+      let form = element('form', 'editShortcut'), input = element('input'), done = element('button', 'primary', ui('Готово')), cancel = element('button', '', ui('Отмена'))
       input.value = entry.shortcut ? bs + entry.shortcut : ''
-      input.setAttribute('aria-label', 'Команда шаблона'); input.placeholder = bs + 'команда'; input.spellcheck = false
+      input.setAttribute('aria-label', ui('Команда шаблона')); input.placeholder = bs + ui('команда'); input.spellcheck = false
       cancel.type = 'button'
       cancel.onclick = () => {form.replaceWith(group); $('notice').textContent = ''; b.focus()}
       form.onkeydown = e => {if (e.key === 'Escape') {e.preventDefault(); cancel.click()} }
@@ -5412,7 +6507,7 @@
         let v = validateShortcut(input, rows, row.id)
         if (v === null) return
         row.shortcut = v
-        writeShelf(rows, v ? 'Назначена команда ' + bs + v : 'Команда снята')
+        writeShelf(rows, v ? ui('Назначена команда ') + bs + v : ui('Команда снята'))
       }
       form.append(input, done, cancel); group.replaceWith(form); input.select()
     }
@@ -5431,41 +6526,41 @@
     let rows = getRows(shelfKey), tpl = shelfKey === 'templates', entries = $('entries')
 
     entries.replaceChildren()
-    $('histCount').textContent = 'Сохранено ' + rows.length + ' из 30'
+    $('histCount').textContent = ui('Сохранено ') + rows.length + ui(' из 30')
     $('clearHistory').disabled = !rows.length
     rows = orderedEntries(rows)
     if (!rows.length) {
       let empty = element('div', 'emptyList'), icon = $(tpl ? 'saved' : 'recent').querySelector('svg').cloneNode(true)
-      empty.append(icon, element('strong', '', tpl ? 'Пока нет шаблонов' : 'История пуста'), element('p', '', tpl ? (optionsForSave.length ? 'Введи название и нажми «Сохранить».' : 'Набери сообщение или выдели фрагмент, затем открой «Шаблоны» и сохрани его.') : 'Здесь появятся последние 30 сообщений, скопированных кнопкой «Копировать всё» или через Ctrl + Enter.'))
+      empty.append(icon, element('strong', '', tpl ? ui('Пока нет шаблонов') : ui('История пуста')), element('p', '', tpl ? (optionsForSave.length ? ui('Введи название и нажми «Сохранить».') : ui('Набери сообщение или выдели фрагмент, затем открой «Шаблоны» и сохрани его.')) : ui('Здесь появятся последние 30 сообщений, скопированных кнопкой «Копировать всё» или через Ctrl + Enter.')))
       entries.append(empty)
       return
     }
     let q = $(tpl ? 'searchTpl' : 'searchHistory').value.trim().toLowerCase()
     if (q) rows = rows.filter(r => matchesSearch(r, q))
-    if (!rows.length) {entries.append(element('div', 'emptyList', 'Ничего не найдено. Измени запрос или очисти поиск.')); return }
+    if (!rows.length) {entries.append(element('div', 'emptyList', ui('Ничего не найдено. Измени запрос или очисти поиск.'))); return }
     for (let entry of rows) {
       let card = element('div', 'item'), top = element('div', 'entryTop'), preview = element('div', 'preview'), foot = element('div', 'entryActions')
-      let label = tpl ? entry.name : new Date(entry.time).toLocaleString('ru-RU', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})
+      let label = tpl ? entry.name : new Date(entry.time).toLocaleString(displayLocale(), {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})
       if (removedEntries.has(entry.id)) {
-        let undo = element('button', 'restoreEntry', 'Отменить удаление')
+        let undo = element('button', 'restoreEntry', ui('Отменить удаление'))
         undo.onclick = () => restoreEntry(entry.id)
         card.className = 'removed item'
         card.append(element('span', '', label), undo); entries.append(card); continue
       }
-      if (tpl) {top.append(element('span', '', entry.name)); shortcutControl(top, entry)}
+      if (tpl) {templateNameControl(top,entry); shortcutControl(top, entry)}
       else top.append(element('span', 'stamp', label))
       try {renderSnippet(preview, entry.items)} catch {continue}
-      function action(label, fn, css = '') {let b = element('button', css, label); b.onclick = fn; if (label === 'Открыть') b.title = 'Заменить всё сообщение'; if (label === 'Вставить') b.title = 'Вставить в позицию курсора'; foot.append(b)}
-      action('Вставить', () => useRow(entry, false), 'insertEntry')
-      action('Открыть', () => useRow(entry, true))
-      if (tpl) action('Изменить', () => beginTemplateEdit(entry), 'editTemplate')
+      function action(label, fn, css = '') {let b = element('button', css, label); b.onclick = fn; if (label === ui('Открыть')) b.title = ui('Заменить всё сообщение'); if (label === ui('Вставить')) b.title = ui('Вставить в позицию курсора'); foot.append(b)}
+      action(ui('Вставить'), () => useRow(entry, false), 'insertEntry')
+      action(ui('Открыть'), () => useRow(entry, true))
+      if (tpl) action(ui('Изменить'), () => beginTemplateEdit(entry), 'editTemplate')
       foot.append(element('i'))
-      action('Удалить', () => deleteEntry(entry.id), 'danger')
+      action(ui('Удалить'), () => deleteEntry(entry.id), 'danger')
       card.append(top, preview, foot); entries.append(card)
     }
     radicals(entries)
   }
-  $('clearHistory').onclick = () => {if (confirm('Удалить все сообщения из истории? Шаблоны сохранятся.')) {resetRemoved(); writeShelf([], 'История очищена')} }
+  $('clearHistory').onclick = () => {if (confirm(ui('Удалить все сообщения из истории? Шаблоны сохранятся.'))) {resetRemoved(); writeShelf([], ui('История очищена'))} }
 
   // Entering from text and erasing the edge symbol is one undo operation.
   function deleteFormulaEdge(i, direction) {
@@ -5579,6 +6674,22 @@
   }
   document.addEventListener('keydown',e=>{
     if (e.altKey || e.metaKey || e.isComposing || document.querySelector('dialog[open]')) return
+    if(e.ctrlKey && !e.shiftKey && e.code==='KeyS' && e.target===f){
+      e.preventDefault();e.stopImmediatePropagation()
+      if(!e.repeat){dismiss();quickSaveTemplate(templateAtCursor())}
+      return
+    }
+    if (!e.ctrlKey && !e.shiftKey && e.key === 'F8') {
+      const button = $('foldAll')
+      if (dirty || movingGroup || !button.getClientRects().length) return
+      e.preventDefault(); e.stopImmediatePropagation()
+      if (!e.repeat) {
+        dismiss()
+        button.click()
+        if (e.target === f || e.target === tex) e.target.scrollIntoView({block:'nearest'})
+      }
+      return
+    }
     let compact = e.ctrlKey && e.shiftKey && e.code === 'KeyF'
     let full = !e.ctrlKey && !e.shiftKey && e.key === 'F11'
     if (!compact && !full) return
@@ -5601,10 +6712,10 @@
     catch {
       let area = element('textarea'); area.value = value; area.style.position = 'fixed'; area.style.opacity = '0'; document.body.append(area); area.select()
       let ok = false; try {ok = document.execCommand('copy')} catch { } finally {area.remove()}
-      if (!ok) {$('source').open = true; out.select(); $('status').textContent = 'Нажми Ctrl + C'; return }
+      if (!ok) {$('source').open = true; out.select(); $('status').textContent = ui('Нажми Ctrl + C'); return }
     }
     if (!shelf.open && !prefs.open) target.focus({preventScroll: true})
-    $('status').textContent = record(items) ? 'Скопировано ✓' : storageWarning
+    $('status').textContent = record(items) ? ui('Скопировано ✓') : ui(storageWarning)
 
   }
 
@@ -5672,7 +6783,7 @@
       previousDraft = data
     } catch {
       needsDraft = true
-      $('status').textContent = 'Черновик не сохранён. Проверь доступ к папке Data.'
+      $('status').textContent = ui('Черновик не сохранён. Проверь доступ к папке Data.')
     }
   }
   function bootDraft() {
@@ -5695,7 +6806,7 @@
       }
     } catch {
       doc = []; pos = p = 0; active = -1; root = a = []; draw()
-      warning = 'Не удалось загрузить локальный черновик'
+      warning = ui('Не удалось загрузить локальный черновик')
     }
     previousDraft = draftContents(); booting = false
     if (warning) $('status').textContent = warning
@@ -5745,7 +6856,7 @@
     if (!action && !e.ctrlKey && k.length === 1) action = () => type(k); if (action) {e.preventDefault(); action()}
   }
   // Portable data format. Only editor records are transferred.
-  const release = '1.4', restoreBox = $('restoreBox')
+  const release = '1.7', restoreBox = $('restoreBox')
   const sections = {templates: 'Шаблоны', history: 'История сообщений', settings: 'Оформление', panels: 'Панели инструментов', sizes: 'Высота полей', draft: 'Черновик'}
   const jsonData = v => JSON.stringify(v, packAlignment)
   function buildBackup() {
@@ -5753,7 +6864,7 @@
     return {
       format: 'Formula', schema: 1, version: release, created: new Date().toISOString(), data: {
         templates: getRows('templates'), history: getRows('history'), settings: {...stylePrefs},
-        panels: {order: panels.map(g => g.id), folded: [...folded], hidden:[...hiddenPanels], custom:myTools.slice(),name:panelName},
+        panels: {order: panels.map(g => g.id), folded: [...folded], hidden:[...hiddenPanels], customPanels:availablePanels(customPanels)},
         sizes: {field: parseFloat(f.style.height) || f.offsetHeight, code: parseFloat(tex.style.height) || 90}, draft
       }
     }
@@ -5765,10 +6876,10 @@
       let link = element('a'), url = URL.createObjectURL(new Blob([raw], {type: 'application/json'}))
       link.href = url; link.download = 'Formula-backup-' + data.created.slice(0, 19).replaceAll(':', '-') + '.json'
       document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000)
-      $('backupStatus').textContent = 'Копия подготовлена. Файл содержит личные сообщения и не зашифрован.'
-    } catch {$('backupStatus').textContent = 'Не удалось создать копию. Проверь данные редактора.'}
+      $('backupStatus').textContent = ui('Копия подготовлена. Файл содержит личные сообщения и не зашифрован.')
+    } catch {$('backupStatus').textContent = ui('Не удалось создать копию. Проверь данные редактора.')}
   }
-  function check(ok) {if (!ok) throw Error('Некорректные данные')}
+  function check(ok) {if (!ok) throw Error(ui('Некорректные данные'))}
   const integer = (x, min = 0, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(x) && x >= min && x <= max
   const isText = x => typeof x === 'string'
   const arity = new Map()
@@ -5796,7 +6907,9 @@
   }
   function checkRows(rows, templatesOnly) {
     check(Array.isArray(rows) && (templatesOnly || rows.length <= 30))
+    // Keep existing template shortcuts that predate the new built-ins.
     let ids = new Set(), used = new Set(reservedCommands)
+    for (const name of 'bullet diamond oslash boxplus boxminus boxtimes ltimes rtimes triangle sqcup sqcap'.split(' ')) used.delete(name)
     for (let r of rows) {
       check(isText(r.id) && r.id.length && !ids.has(r.id) && integer(r.time, 0, 8640000000000000))
       ids.add(r.id); checkItems(r.items)
@@ -5823,14 +6936,14 @@
       else if (faces[key]) check(faces[key].includes(v))
       else {let range = $('font' + key); check(Number.isFinite(v) && v >= +range.min && v <= +range.max)}
     }
-    groups.name ??= defaultName
-    check(typeof groups.name==='string' && groups.name.length<=nameField.maxLength)
-    groups.custom ??= []
+    groups.customPanels=decodePanels(groups)
+    check(groups.customPanels!==null)
     groups.hidden ??= []
-    check(validToolList(groups.custom))
-    let allowed=standardGroups.map(g=>g.id)
-    if(groups.custom.length) allowed.push('customPanel')
+    const templateKeys=new Set(templates.map(row=>'template:'+row.id))
+    for(const row of groups.customPanels)check(row.tools.every(key=>toolCatalog.has(key)||templateKeys.has(key)))
+    const allowed=standardGroups.map(g=>g.id).concat(groups.customPanels.map(row=>row.id))
     for (let ids of [groups.order,groups.folded,groups.hidden]) check(Array.isArray(ids) && new Set(ids).size===ids.length && ids.every(id=>allowed.includes(id)))
+    if (/^1\.[0-6](?:\.|$)/.test(file.version)) addRelations(groups.order)
     check(groups.order.length === allowed.length)
     check(integer(sizes.field, 96, 100000) && integer(sizes.code, 60, 100000))
     if (draft !== null) {
@@ -5855,40 +6968,53 @@
   }
   let incomingFile = null
   const selectedPart = k => $('part-' + k).checked
+  function panelsForImport(selected){
+    const data=incomingFile.data
+    const rows=selected.includes('panels')?data.panels.customPanels:customPanels
+    const keys=new Set(templateTools.keys())
+    if(selected.includes('templates')){
+      if($('mergeMode').value==='replace')keys.clear()
+      for(const row of data.templates)keys.add('template:'+row.id)
+    }
+    const kept=availablePanels(rows,keys)
+    return {kept,missing:kept.some((row,i)=>row.tools.length!==rows[i].tools.length)}
+  }
   function describeImport() {
     let mode = $('mergeMode'), active = Object.keys(sections).filter(selectedPart), notes = []
     mode.disabled = !selectedPart('templates')
     if (!mode.disabled && mode.value === 'merge') {
       let result = combineTemplates(incomingFile.data.templates)
-      notes.push('Новых шаблонов — ' + result.added + '. При совпадении идентификаторов останутся местные версии.')
-      if (result.conflicts) notes.push('Будут добавлены без занятой команды — ' + result.conflicts + '.')
+      notes.push(ui('Новых шаблонов — ') + result.added + ui('. При совпадении идентификаторов останутся местные версии.'))
+      if (result.conflicts) notes.push(ui('Будут добавлены без занятой команды — ') + result.conflicts + '.')
     }
+    if(panelsForImport(active).missing)notes.push(selectedPart('panels')?
+      ui('Чтобы восстановить все кнопки, отметь также «Шаблоны».'):ui('Кнопки отсутствующих шаблонов будут убраны с панелей.'))
     let replacing = active.filter(k => k !== 'templates' || mode.value === 'replace')
-    if (replacing.length) notes.push('Будут заменены целиком — ' + replacing.map(k => sections[k].toLowerCase()).join(', ') + '.')
-    if (selectedPart('draft')) notes.push('История отмены черновика сбросится.')
-    $('restoreNote').textContent = notes.join(' ') || 'Выбери данные для восстановления.'
+    if (replacing.length) notes.push(ui('Будут заменены целиком — ') + replacing.map(k => ui(sections[k]).toLowerCase()).join(', ') + '.')
+    if (selectedPart('draft')) notes.push(ui('История отмены черновика сбросится.'))
+    $('restoreNote').textContent = notes.join(' ') || ui('Выбери данные для восстановления.')
     $('restoreNow').disabled = !active.length
   }
   function previewBackup(file) {
     incomingFile = file
     let d = file.data, area = $('categories')
-    $('backupDate').textContent = 'Копия от ' + new Date(file.created).toLocaleString('ru-RU')
+    $('backupDate').textContent = ui('Копия от ') + new Date(file.created).toLocaleString(displayLocale())
     $('restoreError').textContent = ''; area.replaceChildren()
     let sample = d.draft ? (d.draft.source ?? output(d.draft.doc)).slice(0, 90) : ''
     let summaries = {
-      templates: 'Записей — ' + d.templates.length + (d.templates.length ? ' · ' + d.templates.slice(0, 3).map(r => r.name).join(', ') : ''),
-      history: d.history.length + ' из 30' + (d.history.length ? ' · ' + output(d.history[0].items).slice(0, 65) : ''),
-      settings: (d.settings.dark ? 'Тёмная' : 'Светлая') + ' тема · ' + d.settings.bodyFace + ' / ' + d.settings.mathFace,
-      panels: 'Разделов — ' + d.panels.order.length + ', свёрнуто — ' + d.panels.folded.length,
-      sizes: 'Редактор — ' + d.sizes.field + ' px, LaTeX — ' + d.sizes.code + ' px', draft: sample || 'Пустой черновик'
+      templates: ui('Записей — ') + d.templates.length + (d.templates.length ? ' · ' + d.templates.slice(0, 3).map(r => r.name).join(', ') : ''),
+      history: d.history.length + ui(' из 30') + (d.history.length ? ' · ' + output(d.history[0].items).slice(0, 65) : ''),
+      settings: (d.settings.dark ? ui('Тёмная') : ui('Светлая')) + ui(' тема · ') + d.settings.bodyFace + ' / ' + d.settings.mathFace,
+      panels: ui('Разделов — ') + d.panels.order.length + ui(', свёрнуто — ') + d.panels.folded.length,
+      sizes: ui('Редактор — ') + d.sizes.field + ' px, LaTeX — ' + d.sizes.code + ' px', draft: sample || ui('Пустой черновик')
     }
     for (let [k, title] of Object.entries(sections)) {
       let block = element('section'), label = element('label'), input = element('input')
       input.type = 'checkbox'; input.id = 'part-' + k; input.checked = k === 'templates' && d.templates.length > 0
-      label.append(input, title); block.append(label, element('small', '', summaries[k]))
+      label.append(input, ui(title)); block.append(label, element('small', '', summaries[k]))
       if (k === 'templates') {
-        let mode = element('select'); mode.id = 'mergeMode'; mode.setAttribute('aria-label', 'Способ восстановления шаблонов')
-        mode.add(new Option('Объединить с текущими', 'merge')); mode.add(new Option('Заменить текущие', 'replace')); block.append(mode)
+        let mode = element('select'); mode.id = 'mergeMode'; mode.setAttribute('aria-label', ui('Способ восстановления шаблонов'))
+        mode.add(new Option(ui('Объединить с текущими'), 'merge')); mode.add(new Option(ui('Заменить текущие'), 'replace')); block.append(mode)
       }
       area.append(block)
     }
@@ -5902,7 +7028,7 @@
     try {
       let parsed = parseBackup(await file.text())
       if (prefs.open) previewBackup(parsed)
-    } catch {$('backupStatus').textContent = 'Файл повреждён или не соответствует формату резервной копии Formula 1.4. Данные не изменены.'}
+    } catch {$('backupStatus').textContent = ui('Файл повреждён или не соответствует формату резервной копии Formula 1.7. Данные не изменены.')}
   }
   for (let button of restoreBox.querySelectorAll('.close')) button.onclick = () => restoreBox.close()
   restoreBox.onclose = () => {if (!restoreBox.open) {incomingFile = null; $('categories').replaceChildren()} }
@@ -5933,11 +7059,13 @@
     if (!incomingFile || editingTemplate) return
     let d = incomingFile.data, changes = new Map(), selected = Object.keys(sections).filter(selectedPart)
     if (!selected.length) return
+    const {kept,missing}=panelsForImport(selected)
+    if(missing&&!selected.includes('panels'))changes.set(panelConfigKey,jsonData({hidden:[...hiddenPanels],customPanels:kept}))
     for (let k of selected) {
       if (k === 'panels') {
         changes.set(groupOrderKey, jsonData(d.panels.order))
         changes.set(panelStateKey, jsonData(d.panels.folded))
-        changes.set(panelConfigKey,jsonData({hidden:d.panels.hidden,custom:d.panels.custom,name:d.panels.name}))
+        changes.set(panelConfigKey,jsonData({hidden:d.panels.hidden,customPanels:kept}))
       } else if (k === 'sizes') {
         changes.set(heightKey, String(d.sizes.field)); changes.set(localKey + 'codeHeight', String(d.sizes.code))
       } else {
@@ -5947,17 +7075,24 @@
     }
     let ok = false
     try {ok = storeImport(changes)} catch {
-      $('restoreError').textContent = 'Ошибка хранилища. Не удалось полностью отменить изменения.'; return
+      $('restoreError').textContent = ui('Ошибка хранилища. Не удалось полностью отменить изменения.'); return
     }
-    if (!ok) {$('restoreError').textContent = 'Не удалось сохранить данные. Проверь доступ и свободное место в папке Data. Изменения отменены.'; return }
+    if (!ok) {$('restoreError').textContent = ui('Не удалось сохранить данные. Проверь доступ и свободное место в папке Data. Изменения отменены.'); return }
     for (let k of selected) volatileData.delete(k)
     if (selected.includes('settings')) {stylePrefs = {...d.settings}; applyPrefs(false)}
     if (selected.includes('sizes')) {
       volatileData.delete('codeHeight')
       f.style.height = d.sizes.field + 'px'; tex.style.height = d.sizes.code + 'px'
     }
-    if (selected.includes('panels')) {
-      folded = new Set(d.panels.folded); setPanels(d.panels.custom,d.panels.hidden,d.panels.name); restoreGroupOrder(); refreshGroups()
+    if(selected.includes('templates'))updateTemplateTools(getRows('templates'))
+    if(selected.includes('panels')||selected.includes('templates')){
+      customPanels=kept
+      if(selected.includes('panels')){
+        folded=new Set(d.panels.folded)
+        hiddenPanels=new Set(d.panels.hidden)
+      }
+      renderPanels()
+      if(selected.includes('panels')){restoreGroupOrder();renderVisibility()}
     }
     if (selected.includes('draft')) {
       clearTimeout(saveTimer); needsDraft = false; booting = true
@@ -5966,9 +7101,63 @@
       bootDraft()
     }
     radicals(); restoreBox.close()
-    $('backupStatus').textContent = 'Данные восстановлены. Разделов обновлено — ' + selected.length + '.'
+    $('backupStatus').textContent = ui('Данные восстановлены. Разделов обновлено — ') + selected.length + '.'
   }
 
+  // Swap the help contents in place to retain tab state and keyboard navigation.
+  const helpVariants = [...pages.children].map((page,i)=>{
+    const other=$('englishHelp').content.children[i]
+    return {page,ru:[...page.childNodes],en:[...other.childNodes],titles:{ru:page.dataset.title,en:other.dataset.title}}
+  })
+  $('englishHelp').content.querySelector('#quickPairs').replaceWith($('quickPairs').cloneNode(true))
+  bindLabels(menu)
+  bindLabels(alignMenu)
+  for (const group of standardGroups) {
+    group.originalTitle=group.title
+    bindLabels(group.items)
+  }
+  function switchLanguage(value,save=false){
+    uiLanguage=value==='ru'?'ru':'en'
+    document.documentElement.lang=uiLanguage
+    $('language').value=uiLanguage
+    for (const update of uiLabels) update()
+    f.setAttribute('aria-label',ui('Текст и формулы'))
+    for(const b of document.querySelectorAll('dialog .dialogTop .close')) b.title=ui('Закрыть · Esc')
+    helpVariants.forEach((item,i)=>{
+      item.page.replaceChildren(...item[uiLanguage])
+      item.page.dataset.title=item.titles[uiLanguage]
+      guide.querySelector('nav').children[i].textContent=item.page.dataset.title
+    })
+    for (const group of standardGroups) {
+      group.title=ui(group.originalTitle)
+      group.trigger.textContent=group.title
+      group.items.setAttribute('aria-label',group.title)
+    }
+    renderPanels()
+    $('mode').textContent=active<0?ui('+ Формула'):ui('К тексту →')
+    applyPrefs(false)
+    if (save) {
+      $('status').textContent=''
+      $('backupStatus').textContent=editingTemplate ? ui('Заверши редактирование шаблона, чтобы восстановить данные. Экспорт включает последнюю сохранённую версию.') : ''
+      if(dirty) {
+        const originalError=$('error').textContent
+        const pendingLabel='Чтобы вернуться, примени или отмени правки.'
+        $('error').textContent=ui(pendingLabel)
+        if(originalError!==pendingLabel && originalError!==english[pendingLabel]){
+          try { parseMessage(tex.value) } catch(e) { $('error').textContent=e.message }
+        }
+      }
+      $('editError').textContent=''
+      try {localStorage.setItem(languageKey,uiLanguage)}
+      catch { $('backupStatus').textContent=ui('Не удалось сохранить язык.') }
+    }
+    window.chrome?.webview?.postMessage('language:'+uiLanguage)
+  }
+  $('language').onchange=e=>switchLanguage(e.target.value,true)
+  initPanels()
+  let savedLanguage
+  try {savedLanguage=localStorage.getItem(languageKey)}catch{}
+  switchLanguage(savedLanguage)
   bootDraft()
 </script>
 
